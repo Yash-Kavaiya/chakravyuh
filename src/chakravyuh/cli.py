@@ -80,9 +80,47 @@ def loop_run(
 
 
 @app.command()
-def train(target: str = typer.Argument("baseline", help="Which detector to train.")) -> None:
-    """Train / retrain the detector."""
-    _todo("Phase 2: baseline detector")
+def train(
+    target: str = typer.Argument("baseline", help="Which detector to train."),
+    profile: str | None = typer.Option(None, help="Config profile to load."),
+    test_frac: float = typer.Option(0.2, help="Temporal hold-out fraction for evaluation."),
+    out: Path | None = typer.Option(None, help="Output directory for the model artifacts."),
+) -> None:
+    """Train the detector on data/interim/unified.parquet and write metrics + artifacts."""
+    import subprocess
+
+    import pandas as pd
+
+    from chakravyuh.config import load_settings
+    from chakravyuh.data.prepare import UNIFIED_RELPATH
+    from chakravyuh.data.splits import temporal_split
+    from chakravyuh.detect.train import ModelConfig, train_detector
+
+    if target != "baseline":
+        raise typer.BadParameter(f"unknown target {target!r} (only 'baseline' so far)")
+
+    settings = load_settings(profile)
+    unified = pd.read_parquet(settings.data_dir / UNIFIED_RELPATH)
+    train_df, test_df = temporal_split(unified, test_frac=test_frac)
+
+    try:
+        sha = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (subprocess.SubprocessError, FileNotFoundError):
+        sha = ""
+
+    detector = train_detector(train_df, cfg=ModelConfig.load(), git_sha=sha)
+    metrics = detector.evaluate(test_df)
+    out_dir = out or (settings.models_dir / detector.version)
+    detector.save(out_dir, metrics=metrics)
+    (out_dir / "metrics.json").write_text(metrics.model_dump_json(indent=2))
+
+    typer.echo(
+        f"{detector.version}  PR-AUC={metrics.pr_auc:.3f}  "
+        f"recall@1%FPR={metrics.recall_at_1pct_fpr:.3f}  (prevalence {metrics.prevalence:.3f})"
+    )
+    typer.echo(f"artifacts -> {out_dir}")
 
 
 @app.command()

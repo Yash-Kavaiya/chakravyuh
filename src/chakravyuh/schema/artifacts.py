@@ -168,7 +168,8 @@ class ModelCard(BaseModel):
     n_features: int = Field(ge=0)
     threshold: float = Field(ge=0.0, le=1.0)
     fpr_budget: float = Field(ge=0.0, le=1.0)
-    metrics: dict[str, float] = Field(default_factory=dict)
+    # a DetectorMetrics dump; per_class_recall nests, so this is not dict[str, float]
+    metrics: dict[str, Any] = Field(default_factory=dict)
     feature_spec: FeatureSpec
     git_sha: str
     schema_version: str = SCHEMA_VERSION

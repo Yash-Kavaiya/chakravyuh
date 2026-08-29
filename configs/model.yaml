@@ -1,0 +1,15 @@
+# Baseline detector configuration.
+
+xgb:
+  n_estimators: 400
+  max_depth: 5
+  learning_rate: 0.05
+  subsample: 0.8
+  colsample_bytree: 0.8
+  min_child_weight: 5.0
+  reg_lambda: 1.0
+  reg_alpha: 0.0
+
+fpr_budget: 0.01      # operating point: recall at this false-positive rate
+calib_frac: 0.2       # trailing fraction of the training window held out for calibration
+random_state: 42

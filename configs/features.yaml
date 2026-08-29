@@ -1,0 +1,19 @@
+# Plain-language templates for SHAP reason codes. `{value}` is filled with the
+# row's feature value. Any feature without an entry falls back to a de-underscored name.
+
+labels:
+  amount: "Transaction amount ₹{value}"
+  amount_log1p: "Transaction amount (log)"
+  hour: "Hour of day ({value})"
+  dow: "Day of week ({value})"
+  txn_velocity_1h: "Payer made {value} transactions in the past hour"
+  txn_velocity_24h: "Payer made {value} transactions in the past 24h"
+  payer_dormancy_days: "Payer was dormant {value} days before this"
+  beneficiary_fanin_24h: "Beneficiary received from {value} distinct accounts in 24h"
+  is_new_payee: "Payer has not paid this beneficiary before"
+  threeds_flag: "3-D Secure flag"
+  has_device_id: "Device fingerprint present"
+  has_geo: "Geolocation present"
+  session_behavior_score: "Session behaviour score {value}"
+  payee_account_age_days: "Beneficiary account age {value} days"
+  hop_index: "Position in transfer chain ({value})"

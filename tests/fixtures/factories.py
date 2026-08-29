@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from chakravyuh.schema.enums import AttackClass, AuthType, Channel, Label, Rail
@@ -58,4 +59,33 @@ def make_txn_frame(n: int = 8, **overrides: Any) -> pd.DataFrame:
     """
 
     rows = [make_txn_row(txn_id=f"txn_{i:04d}", **overrides) for i in range(n)]
+    return pd.DataFrame(rows)
+
+
+def make_labelled_frame(n: int = 400, *, fraud_rate: float = 0.15, seed: int = 0) -> pd.DataFrame:
+    """A learnable canonical frame: fraud correlates with large amounts and bursts.
+
+    For training/eval tests that need a real signal and frauds in every temporal slice.
+    """
+
+    rng = np.random.default_rng(seed)
+    timestamps = pd.date_range("2026-01-01", periods=n, freq="9min")
+    payers = rng.choice([f"P{i}" for i in range(max(n // 4, 1))], n)
+    is_fraud = rng.random(n) < fraud_rate
+    amount = np.where(is_fraud, rng.gamma(3.0, 900.0, n), rng.gamma(2.0, 120.0, n)) + 1.0
+
+    rows = [
+        make_txn_row(
+            txn_id=f"L{i:04d}",
+            timestamp=timestamps[i],
+            payer_vpa_hash=str(payers[i]),
+            payee_vpa_hash=f"Q{rng.integers(0, max(n // 3, 1))}",
+            amount=float(amount[i]),
+            rail=Rail.UPI if i % 2 else Rail.CARD,
+            channel=Channel.INTENT if i % 2 else Channel.CNP,
+            label=Label.FRAUD if is_fraud[i] else Label.LEGIT,
+            attack_class=AttackClass.I1 if is_fraud[i] else AttackClass.NONE,
+        )
+        for i in range(n)
+    ]
     return pd.DataFrame(rows)

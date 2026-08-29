@@ -23,6 +23,7 @@ def ieee_cis_raw(n: int = 80, *, seed: int = 0) -> pd.DataFrame:
             "TransactionDT": np.sort(rng.integers(86_400, 15_000_000, n)),
             "TransactionAmt": np.round(rng.gamma(2.0, 40.0, n) + 1.0, 2),
             "ProductCD": rng.choice(["W", "C", "R", "H", "S"], n),
+            "card1": rng.integers(1000, 1000 + n // 3 + 1, n),  # ~3 txns per card
             "card4": rng.choice(["visa", "mastercard", "american express", "discover"], n),
             "card6": rng.choice(["debit", "credit"], n),
             "P_emaildomain": rng.choice(["gmail.com", "yahoo.com", "hotmail.com", None], n),

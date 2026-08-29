@@ -62,4 +62,6 @@ class IeeeCisLoader(SourceLoader):
             "label": is_fraud.map({True: "FRAUD", False: "LEGIT"}),
             "attack_class": is_fraud.map({True: "UNKNOWN", False: "NONE"}),
         }
+        if "card1" in raw.columns:  # card identifier -> payer identity token
+            mapping["payer_vpa_hash"] = raw["card1"].map(lambda v: hash_id(f"card:{v}"))
         return self._assemble(mapping, n)

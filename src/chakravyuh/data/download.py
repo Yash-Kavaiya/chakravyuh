@@ -20,11 +20,10 @@ def download_dataset(spec: DatasetSpec, dest: Path, *, force: bool = False) -> P
     """Download ``spec`` into ``dest/<key>/`` and return that directory."""
 
     try:
-        import kagglehub  # noqa: PLC0415  (optional dependency, imported lazily)
-    except ImportError as exc:  # pragma: no cover - depends on optional extra
+        import kagglehub
+    except ImportError as exc:  # pragma: no cover - kagglehub is a base dependency
         raise MissingKaggleClientError(
-            "kagglehub is required for downloads: `uv sync --extra data` "
-            "(and configure ~/.kaggle/kaggle.json)"
+            "kagglehub is missing; run `uv sync` (and configure ~/.kaggle/kaggle.json)"
         ) from exc
 
     target = Path(dest) / spec.key
