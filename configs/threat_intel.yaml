@@ -1,0 +1,75 @@
+# Static threat-intel feed the deterministic Scout ingests. In production the LLM
+# Scout (Phase 11) harvests this from the web / arXiv and treats it as untrusted;
+# here it is a hand-maintained sample. Every candidate is speculative until the
+# Grounder validates it against the canonical schema.
+
+candidates:
+  - vector_id: I2-DEVICE-FARM
+    name: Autopay mandate abuse from a device farm
+    taxonomy_ref: A2.I2b
+    rail: UPI
+    channel: MANDATE
+    amplifier: X2
+    novelty: 0.70
+    plausibility: 0.65
+    impact: 0.55
+    signature:
+      mandate_id:
+        field: mandate_id
+        direction: structural
+        magnitude: bulk-created
+        note: many mandates created from one device in a short window
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 4.0
+        note: clustered mandate execution
+      payee_account_age_days:
+        field: payee_account_age_days
+        direction: decrease
+        magnitude: 0.15
+        note: mandates point at fresh payees
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: G6-WALLET-BURST
+    name: Wallet-provisioning fraud with immediate tap-to-pay burst
+    taxonomy_ref: A3.G6b
+    rail: CARD
+    channel: POS
+    amplifier: X2
+    novelty: 0.60
+    plausibility: 0.75
+    impact: 0.60
+    signature:
+      payer_device_id:
+        field: payer_device_id
+        direction: structural
+        magnitude: new-wallet-device
+        note: phished PAN provisioned to a new wallet
+      payer_dormancy_days:
+        field: payer_dormancy_days
+        direction: decrease
+        magnitude: 0.02
+        note: provision then spend within minutes
+      txn_velocity_1h:
+        field: txn_velocity_1h
+        direction: increase
+        magnitude: 5.0
+        note: rapid tap-to-pay sequence
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: X5-AGENT-CHECKOUT
+    name: Agentic-commerce checkout abuse
+    taxonomy_ref: A4.X5b
+    rail: CARD
+    channel: CNP
+    amplifier: X5
+    target: MESH
+    novelty: 0.95
+    plausibility: 0.45
+    impact: 0.70
+    signature: {}
+    sim_params:
+      note: bot-driven agent checkout redirecting spend; consumed by the airt harness only

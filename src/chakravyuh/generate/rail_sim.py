@@ -40,8 +40,10 @@ def _lognormal_mu_sigma(dist: DistSpec) -> tuple[float, float]:
 
 
 class RailSimulator:
-    def __init__(self, *, window_days: int = 45) -> None:
+    def __init__(self, *, window_days: int = 45, as_of: pd.Timestamp | None = None) -> None:
         self.window_days = window_days
+        #: window end — floored to the day so a re-run on the same date is byte-identical.
+        self.as_of = (as_of or pd.Timestamp.now()).normalize()
 
     def _channel_choice(
         self, rng: np.random.Generator, mix: dict[str, float], n: int
@@ -69,7 +71,7 @@ class RailSimulator:
         payee = payees[rng.integers(0, n_payees, n)]
 
         offsets = rng.integers(0, self.window_days * 86_400, n)
-        timestamp = pd.Timestamp.now().floor("s") - pd.to_timedelta(offsets, unit="s")
+        timestamp = self.as_of - pd.to_timedelta(offsets, unit="s")
 
         mu, sigma = _lognormal_mu_sigma(spec.amount_dist)
         amount = np.clip(rng.lognormal(mu, sigma, n), 1.0, None).round(2)

@@ -97,10 +97,10 @@ def _coerce_legit(raw: pd.DataFrame, n: int) -> pd.DataFrame:
             pd.to_numeric(df[col], errors="coerce").fillna(0).round().clip(lower=0).astype("int64")
         )
 
-    now = pd.Timestamp.now().floor("s")
-    floor = now - pd.Timedelta(days=_WINDOW_DAYS)
-    ts = pd.to_datetime(df["timestamp"], errors="coerce").fillna(now)
-    ts = ts.where(ts <= now, now)
+    as_of = pd.Timestamp.now().normalize()  # floored to the day for reproducibility
+    floor = as_of - pd.Timedelta(days=_WINDOW_DAYS)
+    ts = pd.to_datetime(df["timestamp"], errors="coerce").fillna(as_of)
+    ts = ts.where(ts <= as_of, as_of)
     df["timestamp"] = ts.where(ts >= floor, floor)
 
     df = df.head(n).reset_index(drop=True)

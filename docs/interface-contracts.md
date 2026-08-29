@@ -161,11 +161,28 @@ agent_mode: dict[str, str], notes }` — all rates ∈ [0, 1].
 
 ## Support seams
 
-- **Agent protocol** — `agents/base.Agent` (Phase 6): `run(task, ctx) ->
-  AgentResult`. **`AgentResult`** (`schema/artifacts`) `{ agent, ok, output: Any
-  (typed per role), events: list[TelemetryEvent], latency_ms, tokens_used?,
-  mode ∈ {deterministic, llm} }`. The loop imports only `Agent`, `AgentResult`,
-  `make_agent`, and the output models.
+- **Agent protocol** — `agents/base.Agent` (Phase 6): `run(task, ctx:
+  AgentContext) -> AgentResult`. **`AgentResult`** (`schema/artifacts`) `{ agent,
+  ok, output: Any (typed per role), events: list[TelemetryEvent], latency_ms,
+  tokens_used?, mode ∈ {deterministic, llm} }`. The loop imports only `Agent`,
+  `AgentResult`, `make_agent`, `AGENT_NAMES` and the output models.
+  - **`AgentContext`** `{ run_id, round_id, genome?, telemetry?, workdir?, seed,
+    config, rng }`. **`DeterministicAgent`** base: implement `act(task, ctx)`,
+    get timing + `agent_start`/`agent_end` telemetry for free; a raised exception
+    becomes `AgentResult.ok = False`, never propagates.
+  - **`make_agent(name, mode=None, *, config=None) -> Agent`** — mode resolves
+    argument → `config["agents"][name]["mode"]` → `CHAKRA_AGENT_MODE` →
+    `deterministic`. `LLM_CAPABLE = {scout, scenario_architect, evasion_agent}`;
+    every other role raises `ValueError` on `mode="llm"`, the three capable ones
+    raise `NotImplementedError` until Phase 11.
+  - **11 roles** (`agents/deterministic/`, tasks in `agents/tasks.py`): scout
+    (`list[AttackVector]` from `configs/threat_intel.yaml`), grounder
+    (`list[AttackVector]`, schema-validated + speculative), critic (ranked
+    `list[AttackVector]`), scenario_architect (`SimSpec`), synthesist
+    (`SyntheticBatchManifest`), fidelity_auditor (`FidelityReport`), feature_smith
+    (`FeatureSpec`), trainer (`ModelCard` + saved detector), policy_explain
+    (`list[list[ReasonCode]]`), evasion_agent (`EvasionResult` — miss-rate only
+    until Phase 7), referee (`RoundMetrics` + genome recall/status updates).
 - **Telemetry** — `schema/artifacts.TelemetryEvent` `{ ts, run_id, round_id?,
   agent, kind, payload: dict }`, written append-only by `telemetry.TelemetryBus`
   to `artifacts/runs/<run_id>.events.jsonl`.
