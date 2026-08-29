@@ -110,8 +110,25 @@ status ∈ {GENERATED,PASSED,FAILED} (default GENERATED) }`.
 jsd_mean, corr_diff), discriminator_auc ∈ [0,1], tstr_pr_auc, trtr_pr_auc,
 utility_gap, privacy: dict (dcr_p5, mia_auc), thresholds: dict, passed: bool,
 failures: list[str] }`.
-Default gate (tunable in `configs/loop.yaml`): `discriminator_auc ≤ 0.62`,
-`tvd_mean ≤ 0.10`, `utility_gap ≤ 0.15`, `mia_auc ≤ 0.60`.
+Default gate (tunable in `configs/loop.yaml` → `fidelity:`): `discriminator_auc ≤
+0.62`, `tvd_mean ≤ 0.10`, `jsd_mean ≤ 0.15`, `wasserstein_amount ≤ 0.20`,
+`utility_gap ≤ 0.15`, `mia_auc ≤ 0.60`, `dcr_p5 ≥ 0.0`.
+
+- **`fidelity/statistical.py`** — `statistical_report(real, synth) -> {tvd_mean,
+  wasserstein_amount, jsd_mean, corr_diff}` (compared on feature columns, labels
+  excluded).
+- **`fidelity/discriminator.py`** — `discriminator_auc(real, synth, *, n_folds,
+  random_state)` — XGBoost real-vs-synth CV AUC.
+- **`fidelity/utility.py`** — `tstr_trtr(real, synth, *, cfg) -> (tstr_pr_auc,
+  trtr_pr_auc)` on a shared temporal real hold-out (reuses `detect`).
+- **`fidelity/privacy.py`** — `privacy_report(real, synth, *, random_state) ->
+  {dcr_p5, mia_auc}` (nearest-neighbour DCR + membership-inference proxy).
+- **`fidelity/gate.py`** — `FidelityConfig` (`.load(configs/loop.yaml)`);
+  `assess_failures(metrics, cfg) -> list[str]`; `FidelityGate(cfg, *,
+  utility_cfg).evaluate(real, synth, *, batch_id, round_id) -> FidelityReport`.
+- **CLI** — `chakra fidelity --batch <id> [--round]` → writes
+  `artifacts/fidelity/<report_id>.json`, stamps the batch manifest
+  `status`/`fidelity_report_id`, exits non-zero on FAIL.
 
 ## 6. Detector — `detect/model.Detector` (Phase 2) + `schema/artifacts`
 

@@ -1,0 +1,13 @@
+# Closed-loop configuration: fidelity-gate thresholds, round count, per-agent modes.
+# Consumed by chakravyuh.fidelity.gate.FidelityConfig (Phase 5) and the loop engine (Phase 8).
+
+fidelity:
+  discriminator_auc_max: 0.62   # real-vs-synth classifier AUC ceiling
+  tvd_mean_max: 0.10            # mean categorical total-variation distance
+  jsd_mean_max: 0.15            # mean Jensen-Shannon divergence across features
+  wasserstein_amount_max: 0.20  # normalised earth-mover distance on amount
+  utility_gap_max: 0.15         # trtr_pr_auc - tstr_pr_auc
+  mia_auc_max: 0.60             # membership-inference AUC ceiling
+  dcr_p5_min: 0.0               # 5th-pct distance-to-closest-record floor
+  n_folds: 3
+  random_state: 42

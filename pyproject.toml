@@ -107,6 +107,7 @@ module = [
     "xgboost.*",
     "kagglehub.*",
     "joblib.*",
+    "scipy.*",
     "sklearn.*",
     "onnxmltools.*",
     "skl2onnx.*",

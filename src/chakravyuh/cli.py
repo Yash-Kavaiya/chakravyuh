@@ -257,9 +257,51 @@ def generate(
 
 
 @app.command()
-def fidelity(batch: str = typer.Option(..., help="Synthetic batch id to gate.")) -> None:
-    """Run the fidelity gate on a synthetic batch."""
-    _todo("Phase 5: fidelity gate")
+def fidelity(
+    batch: str = typer.Option(..., help="Synthetic batch id to gate."),
+    round_id: int = typer.Option(0, "--round", help="Loop round id for the report."),
+    profile: str | None = typer.Option(None, help="Config profile to load."),
+) -> None:
+    """Gate a synthetic batch against the unified real data; write a FidelityReport."""
+    import pandas as pd
+
+    from chakravyuh.config import load_settings
+    from chakravyuh.data.prepare import UNIFIED_RELPATH
+    from chakravyuh.fidelity.gate import FidelityConfig, FidelityGate
+    from chakravyuh.generate.batch import load_batch
+
+    settings = load_settings(profile)
+    batch_dir = settings.data_dir / "synthetic" / batch
+    if not batch_dir.exists():
+        raise typer.BadParameter(f"no batch {batch!r} under {batch_dir.parent}")
+
+    records, manifest = load_batch(batch_dir)
+    real = pd.read_parquet(settings.data_dir / UNIFIED_RELPATH)
+
+    gate = FidelityGate(FidelityConfig.load())
+    report = gate.evaluate(real, records, batch_id=batch, round_id=round_id or manifest.round_id)
+
+    report_dir = settings.artifacts_dir / "fidelity"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / f"{report.report_id}.json").write_text(report.model_dump_json(indent=2))
+
+    updated = manifest.model_copy(
+        update={
+            "status": "PASSED" if report.passed else "FAILED",
+            "fidelity_report_id": report.report_id,
+        }
+    )
+    (batch_dir / "manifest.json").write_text(updated.model_dump_json(indent=2))
+
+    verdict = "PASS" if report.passed else "FAIL"
+    typer.echo(
+        f"{report.report_id}  {verdict}  "
+        f"disc_auc={report.discriminator_auc:.3f}  tvd={report.statistical['tvd_mean']:.3f}  "
+        f"util_gap={report.utility_gap:.3f}  mia_auc={report.privacy['mia_auc']:.3f}"
+    )
+    for failure in report.failures:
+        typer.echo(f"  - {failure}")
+    raise typer.Exit(code=0 if report.passed else 1)
 
 
 @app.command()
