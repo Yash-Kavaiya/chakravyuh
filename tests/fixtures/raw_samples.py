@@ -26,8 +26,10 @@ def ieee_cis_raw(n: int = 80, *, seed: int = 0) -> pd.DataFrame:
             "card1": rng.integers(1000, 1000 + n // 3 + 1, n),  # ~3 txns per card
             "card4": rng.choice(["visa", "mastercard", "american express", "discover"], n),
             "card6": rng.choice(["debit", "credit"], n),
-            "P_emaildomain": rng.choice(["gmail.com", "yahoo.com", "hotmail.com", None], n),
-            "DeviceType": rng.choice(["desktop", "mobile", None], n),
+            "P_emaildomain": rng.choice(
+                np.array(["gmail.com", "yahoo.com", "hotmail.com", None], dtype=object), n
+            ),
+            "DeviceType": rng.choice(np.array(["desktop", "mobile", None], dtype=object), n),
             "DeviceInfo": rng.choice(_IEEE_OS, n),
             "addr1": rng.integers(100, 540, n),
         }

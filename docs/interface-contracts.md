@@ -72,9 +72,13 @@ G1–G8 + variants, X1–X3/X7 as rail vectors, and X4/X5/X6 as `target: MESH`.
 ## 3. SimSpec — `schema/artifacts.SimSpec`
 
 Scenario Architect output. `{ vector_id, n_records ≥ 1, base_rate ∈ [0,1],
-channel_mix: dict, amount_dist: DistSpec, velocity_profile: dict, hop_count?,
-persona: dict, edge_cases: list[str], rng_seed }`.
+rail (default UPI), channel_mix: dict, amount_dist: DistSpec, velocity_profile:
+dict, hop_count?, persona: dict, edge_cases: list[str], rng_seed }`.
 `DistSpec = { family, params: dict[str, float] }`.
+
+- **`generate/spec.py`** — the deterministic Architect stub:
+  `spec_from_vector(vector, *, n_records, seed) -> SimSpec` (reads `sim_params`);
+  `attack_class_of(vector) -> AttackClass`.
 
 ## 4. Synthetic batch — `schema/artifacts.SyntheticBatchManifest`
 
@@ -82,6 +86,23 @@ On disk: `data/synthetic/<batch_id>/{records.parquet, manifest.json}`.
 `{ batch_id, vector_id, round_id, sim_spec, generator, n_records, n_fraud,
 fraud_rate ∈ [0,1], seed, created_at, schema_version, fidelity_report_id?,
 status ∈ {GENERATED,PASSED,FAILED} (default GENERATED) }`.
+
+- **`generate/rail_sim.py`** — `RailSimulator().simulate(spec) -> DataFrame` of
+  schema-valid *legit* rows (deterministic in `spec.rng_seed`).
+- **`generate/tabular.py`** — `TabularSynthesizer(generator ∈ {gaussiancopula,
+  tvae, ctgan}).fit(real).sample(n) -> DataFrame` (SDV; legit only, coerced to
+  schema).
+- **`generate/typologies/`** — `injector_for(vector) -> Typology`;
+  `Typology.inject(legit, spec, vector, *, n, rng) -> DataFrame` of labelled
+  fraud carrying the signature. `MuleInjector` (I3), `CardTestingInjector` (G1),
+  `GenericSignatureInjector` (rest, applies each `SignatureShift` mechanically).
+- **`generate/assemble.py`** — `assemble_batch(vector, spec, *, baseline=None,
+  generator="rail_sim") -> AssembledBatch{records, n_fraud, fraud_rate,
+  generator}`; validates and raises `SchemaError` on any violation.
+- **`generate/batch.py`** — `batch_id_for(spec, round_id)`, `write_batch(...) ->
+  SyntheticBatchManifest`, `load_batch(dir) -> (DataFrame, manifest)`.
+- **CLI** — `chakra generate --vector <id> --n <n> [--generator --round --seed
+  --out]` (MESH vectors rejected).
 
 ## 5. Fidelity gate — `schema/artifacts.FidelityReport`
 

@@ -205,10 +205,55 @@ def train(
 def generate(
     vector: str = typer.Option(..., help="Genome vector id to simulate."),
     n: int = typer.Option(5000, help="Records to generate."),
-    generator: str = typer.Option("gaussiancopula", help="Synthesis backend."),
+    generator: str = typer.Option(
+        "rail_sim", help="Legit baseline: rail_sim | gaussiancopula | tvae | ctgan."
+    ),
+    round_id: int = typer.Option(0, "--round", help="Loop round id recorded in the manifest."),
+    seed: int = typer.Option(42, help="RNG seed."),
+    profile: str | None = typer.Option(None, help="Config profile to load."),
+    out: Path | None = typer.Option(None, help="Batch output root (default <data>/synthetic)."),
 ) -> None:
-    """Generate a synthetic attack batch."""
-    _todo("Phase 4: generate — rail sim + tabular + typology injection")
+    """Generate a schema-valid, labelled synthetic attack batch for one vector."""
+    from chakravyuh.config import load_settings
+    from chakravyuh.data.prepare import UNIFIED_RELPATH
+    from chakravyuh.generate.assemble import assemble_batch
+    from chakravyuh.generate.batch import write_batch
+    from chakravyuh.generate.spec import spec_from_vector
+    from chakravyuh.schema.enums import GenomeTarget
+
+    settings = load_settings(profile)
+    store = _open_genome(profile)
+    try:
+        try:
+            av = store.get(vector)
+        except KeyError as exc:
+            raise typer.BadParameter(f"no vector {vector!r} in the genome") from exc
+    finally:
+        store.close()
+
+    if av.target is GenomeTarget.MESH:
+        raise typer.BadParameter(f"{vector} is a MESH vector — attacks the agent layer, not a rail")
+
+    spec = spec_from_vector(av, n_records=n, seed=seed)
+    baseline = None
+    if generator != "rail_sim":
+        import pandas as pd
+
+        from chakravyuh.generate.tabular import TabularSynthesizer
+
+        unified = pd.read_parquet(settings.data_dir / UNIFIED_RELPATH)
+        n_legit = n - round(n * spec.base_rate)
+        baseline = TabularSynthesizer(generator).fit(unified).sample(n_legit, seed=seed)
+
+    batch = assemble_batch(av, spec, baseline=baseline, generator=generator)
+    out_root = out or (settings.data_dir / "synthetic")
+    manifest = write_batch(batch, spec, round_id=round_id, out_root=out_root)
+
+    typer.echo(
+        f"{manifest.batch_id}  vector={av.vector_id} ({generator})  "
+        f"n={manifest.n_records}  fraud={manifest.n_fraud} ({manifest.fraud_rate:.1%})"
+    )
+    typer.echo(f"batch -> {out_root / manifest.batch_id}")
 
 
 @app.command()

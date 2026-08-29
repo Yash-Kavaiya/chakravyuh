@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from chakravyuh.schema.enums import AttackClass
+from chakravyuh.schema.enums import AttackClass, Rail
 from chakravyuh.schema.records import SCHEMA_VERSION
 
 __all__ = [
@@ -63,6 +63,7 @@ class SimSpec(BaseModel):
     vector_id: str
     n_records: int = Field(ge=1)
     base_rate: float = Field(ge=0.0, le=1.0)
+    rail: Rail = Rail.UPI
     channel_mix: dict[str, float] = Field(default_factory=dict)
     amount_dist: DistSpec
     velocity_profile: dict[str, float] = Field(default_factory=dict)

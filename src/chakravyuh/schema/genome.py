@@ -7,7 +7,7 @@ rail-targeting vector's signature may only reference real schema columns.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -61,7 +61,7 @@ class AttackVector(BaseModel):
     target: GenomeTarget = GenomeTarget.RAIL
 
     signature: dict[str, SignatureShift] = Field(default_factory=dict)
-    sim_params: dict[str, object] = Field(default_factory=dict)
+    sim_params: dict[str, Any] = Field(default_factory=dict)
 
     status: GenomeStatus = GenomeStatus.SEEDED
     current_recall: float | None = Field(default=None, ge=0.0, le=1.0)

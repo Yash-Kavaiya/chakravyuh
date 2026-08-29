@@ -28,6 +28,9 @@ dependencies = [
     "onnxruntime>=1.18",
     "onnxmltools>=1.12",
     "skl2onnx>=1.17",
+    "scipy>=1.13",
+    "sdv>=1.17",
+    "sdmetrics>=0.16",
 ]
 
 [project.optional-dependencies]
@@ -70,6 +73,7 @@ src = ["src", "tests"]
 select = ["E", "F", "I", "N", "UP", "B", "SIM", "PL", "RUF"]
 ignore = [
     "PLR0913", # many arguments is fine for typed config / model constructors
+    "PLR0917", # ditto — typer command signatures and model constructors take many params
     "N806",    # `X` / `Xt` design-matrix names are the ML convention
     "PLC0415", # lazy imports are used deliberately (circular-import breaks, heavy deps, CLI startup)
 ]
@@ -123,6 +127,13 @@ testpaths = ["tests"]
 pythonpath = ["."]
 markers = [
     "slow: real-data / latency / heavy-model tests — deselect with -m 'not slow'",
+]
+filterwarnings = [
+    # pandas <3 (pinned there by SDV) constructs generic-unit numpy timedeltas that
+    # numpy 2.5 deprecates. Upstream skew, not our code; drop when SDV allows pandas 3.
+    "ignore:The 'generic' unit for NumPy timedelta:DeprecationWarning",
+    # SDV nudges you to persist detected metadata; we detect fresh every fit on purpose.
+    "ignore:.*save_to_json.*:UserWarning",
 ]
 
 [tool.coverage.run]
