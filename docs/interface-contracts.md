@@ -47,7 +47,27 @@ Producers that MUST call `validate_records` before writing: `data.unify`,
 Legal status transitions (`schema/enums.can_transition`):
 `SEEDED → SIMULATED → DEFENDED → EVADING → DEFENDED`.
 
-The `GenomeStore` (DuckDB CRUD, versioning, `snapshot(round_id)`) arrives in Phase 3.
+- **`GenomeStore(path)`** — `genome/store.py`, DuckDB-backed (Phase 3). One row per
+  vector: denormalised scalar columns plus the full `AttackVector` JSON in `doc`
+  (source of truth on read). `add_vector`, `get` (raises `KeyError`), `count`,
+  `clear`, `list_vectors(rail=, status=, target=, order_by=∈{vector_id,rank,current_recall})`,
+  `update_status(id, status, round_id)` (raises on an illegal transition),
+  `set_rank(id, rank)`, `record_recall(id, round_id, recall_at_fpr, fpr)` (also
+  updates `current_recall`), `recall_history(id) -> list[RecallPoint]`,
+  `snapshot(round_id) -> Path` (JSON under `<db>.parent/snapshots/`, with
+  `load_snapshot` / `read_snapshot_meta` statics). `.version` — a monotonic
+  counter that bumps on every mutation.
+- **`genome/seed.py`** — `load_seed(path=DEFAULT_SEED_PATH) -> list[AttackVector]`
+  (a malformed vector raises `ValueError` naming its `vector_id`);
+  `seed_store(store, path=None, *, replace=False) -> int`.
+- **`genome/queries.py`** — `priority(vector)`, `ranked_backlog(store, *, limit,
+  include_mesh=False)`, `refresh_ranks(store)`, `focus_vectors(store, k)`,
+  `recall_delta(store, id)`, `next_status(status)`, `advance(store, id, round_id)`.
+- **CLI** — `chakra genome seed [--force]`, `chakra genome list [--rail --status
+  --limit]`, `chakra genome show <vector_id>`.
+
+The seed (`configs/seeds/genome_seed.yaml`) ships 32 vectors: I1–I9 + variants,
+G1–G8 + variants, X1–X3/X7 as rail vectors, and X4/X5/X6 as `target: MESH`.
 
 ## 3. SimSpec — `schema/artifacts.SimSpec`
 

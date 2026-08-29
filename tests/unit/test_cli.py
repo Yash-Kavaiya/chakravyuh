@@ -22,8 +22,6 @@ def test_help_lists_the_top_level_commands() -> None:
 @pytest.mark.parametrize(
     "argv",
     [
-        ["genome", "seed"],
-        ["genome", "list"],
         ["generate", "--vector", "I1"],
         ["fidelity", "--batch", "b_0001"],
         ["redteam", "--vector", "I3"],

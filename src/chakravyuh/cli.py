@@ -50,22 +50,100 @@ def data_prepare(
     typer.echo(f"wrote {out}")
 
 
+def _open_genome(profile: str | None, *, must_be_seeded: bool = True):  # type: ignore[no-untyped-def]
+    from chakravyuh.config import load_settings
+    from chakravyuh.genome.store import GenomeStore
+
+    settings = load_settings(profile)
+    store = GenomeStore(settings.genome_db)
+    if must_be_seeded and store.count() == 0:
+        store.close()
+        raise typer.BadParameter("genome is empty — run `chakra genome seed` first")
+    return store
+
+
 @genome_app.command("seed")
-def genome_seed() -> None:
+def genome_seed(
+    force: bool = typer.Option(False, "--force", help="Reseed an already-populated registry."),
+    profile: str | None = typer.Option(None, help="Config profile to load."),
+) -> None:
     """Load configs/seeds/genome_seed.yaml into the registry."""
-    _todo("Phase 3: Attack Genome registry + 30-vector seed")
+    from chakravyuh.genome.queries import refresh_ranks
+    from chakravyuh.genome.seed import seed_store
+
+    store = _open_genome(profile, must_be_seeded=False)
+    try:
+        try:
+            n = seed_store(store, replace=force)
+        except RuntimeError as exc:
+            raise typer.BadParameter(str(exc)) from exc
+        refresh_ranks(store)
+        typer.echo(f"seeded {n} attack vectors -> {store.path}")
+        typer.echo(f"genome version {store.version}")
+    finally:
+        store.close()
 
 
 @genome_app.command("list")
-def genome_list() -> None:
-    """List Genome vectors."""
-    _todo("Phase 3: Attack Genome registry + 30-vector seed")
+def genome_list(
+    rail: str | None = typer.Option(None, help="Filter by rail (UPI, IMPS, CARD, ...)."),
+    status: str | None = typer.Option(None, help="Filter by lifecycle status."),
+    limit: int | None = typer.Option(None, help="Show only the top N by rank."),
+    profile: str | None = typer.Option(None, help="Config profile to load."),
+) -> None:
+    """List Genome vectors, highest rank first."""
+    from chakravyuh.schema.enums import GenomeStatus, Rail
+
+    store = _open_genome(profile)
+    try:
+        vectors = store.list_vectors(
+            rail=Rail(rail) if rail else None,
+            status=GenomeStatus(status) if status else None,
+            order_by="rank",
+        )
+        if limit is not None:
+            vectors = vectors[:limit]
+        typer.echo(f"{'ID':<16} {'RAIL':<6} {'CHANNEL':<8} {'STATUS':<10} {'RANK':>6}  NAME")
+        for v in vectors:
+            typer.echo(
+                f"{v.vector_id:<16} {v.rail.value:<6} {v.channel.value:<8} "
+                f"{v.status.value:<10} {v.rank:>6.3f}  {v.name}"
+            )
+        typer.echo(f"\n{len(vectors)} vectors (genome version {store.version})")
+    finally:
+        store.close()
 
 
 @genome_app.command("show")
-def genome_show(vector_id: str) -> None:
-    """Show one Genome vector."""
-    _todo("Phase 3: Attack Genome registry + 30-vector seed")
+def genome_show(
+    vector_id: str,
+    profile: str | None = typer.Option(None, help="Config profile to load."),
+) -> None:
+    """Show one Genome vector in full."""
+    store = _open_genome(profile)
+    try:
+        try:
+            vector = store.get(vector_id)
+        except KeyError as exc:
+            raise typer.BadParameter(f"no vector {vector_id!r} in the genome") from exc
+        history = store.recall_history(vector_id)
+    finally:
+        store.close()
+
+    typer.echo(f"{vector.vector_id}  -  {vector.name}")
+    typer.echo(f"  taxonomy   {vector.taxonomy_ref}")
+    typer.echo(f"  rail/chan  {vector.rail.value} / {vector.channel.value}")
+    typer.echo(f"  target     {vector.target.value}")
+    typer.echo(f"  amplifier  {vector.amplifier.value if vector.amplifier else '-'}")
+    typer.echo(f"  status     {vector.status.value}  (rank {vector.rank:.3f})")
+    typer.echo("  signature:")
+    for key, shift in vector.signature.items():
+        typer.echo(f"    {key:<24} {shift.direction:<12} {shift.magnitude}  : {shift.note}")
+    if vector.sim_params:
+        typer.echo(f"  sim_params: {vector.sim_params}")
+    if history:
+        points = ", ".join(f"r{p.round_id}:{p.recall_at_fpr:.3f}" for p in history)
+        typer.echo(f"  recall@fpr history: {points}")
 
 
 @loop_app.command("run")

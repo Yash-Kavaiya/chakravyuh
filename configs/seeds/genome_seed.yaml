@@ -1,0 +1,1006 @@
+# Attack Genome seed — the hand-curated vectors the closed loop starts from.
+#
+# Taxonomy: PRD Part A. India rails A.2 (I1-I9), global card rails A.3 (G1-G8),
+# agentic-AI amplifiers A.4 (X1-X7). `taxonomy_ref` ends in the class id; variant
+# vectors append a letter (I1c) and do not shadow the base class.
+#
+# signature: one entry per data-observable shift. `field` MUST be a canonical
+#   schema column (the Grounder rule, enforced at load for target: RAIL).
+#   magnitude convention — increase/decrease: multiple of the legit baseline
+#   (3.0 = 3x, 0.05 = 5% of normal); categorical/structural: a short label.
+# target: RAIL vectors drive the tabular generator; MESH vectors are attacks on
+#   chakravyuh's own agent layer (X4/X5) — informational, never tabular-trained.
+# novelty / plausibility / impact ∈ [0,1] seed the ranked backlog in queries.py.
+
+vectors:
+  # ---- India rails (PRD A.2) -------------------------------------------------
+
+  - vector_id: I1
+    name: UPI collect-request social engineering
+    taxonomy_ref: A2.I1
+    rail: UPI
+    channel: COLLECT
+    amplifier: X3
+    novelty: 0.35
+    plausibility: 0.95
+    impact: 0.70
+    signature:
+      is_new_payee:
+        field: is_new_payee
+        direction: categorical
+        magnitude: "true"
+        note: payer approves a debit to a freshly-seen VPA
+      payee_account_age_days:
+        field: payee_account_age_days
+        direction: decrease
+        magnitude: 0.1
+        note: beneficiary is a fresh mule account
+      txn_velocity_1h:
+        field: txn_velocity_1h
+        direction: increase
+        magnitude: 2.0
+        note: inbound collect immediately after an inbound call
+    sim_params:
+      base_rate: 0.05
+      amount_range: [1000, 40000]
+      call_precedes: true
+
+  - vector_id: I2
+    name: UPI Autopay / e-mandate abuse
+    taxonomy_ref: A2.I2
+    rail: UPI
+    channel: MANDATE
+    amplifier: X2
+    novelty: 0.60
+    plausibility: 0.70
+    impact: 0.55
+    signature:
+      mandate_id:
+        field: mandate_id
+        direction: structural
+        magnitude: new-high-cap
+        note: new mandate with an atypical cap / frequency
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 2.5
+        note: mandate cap well above the payer's norm
+      payee_account_age_days:
+        field: payee_account_age_days
+        direction: decrease
+        magnitude: 0.2
+        note: mandate to a low-reputation payee
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 3.0
+        note: clustered mandate creation
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: I3
+    name: Mule account networks — many-to-one fan-in
+    taxonomy_ref: A2.I3
+    rail: IMPS
+    channel: INTENT
+    amplifier: X2
+    novelty: 0.45
+    plausibility: 0.90
+    impact: 0.85
+    signature:
+      beneficiary_fanin_24h:
+        field: beneficiary_fanin_24h
+        direction: increase
+        magnitude: 8.0
+        note: many distinct payers into one collector in minutes
+      payer_dormancy_days:
+        field: payer_dormancy_days
+        direction: increase
+        magnitude: 30.0
+        note: dormant then abruptly active
+      hop_index:
+        field: hop_index
+        direction: increase
+        magnitude: 4.0
+        note: 4-6 hop layering chains
+      payee_account_age_days:
+        field: payee_account_age_days
+        direction: decrease
+        magnitude: 0.1
+        note: freshly onboarded mule
+    sim_params:
+      base_rate: 0.06
+      hop_count: 5
+      pass_through_ratio: 1.0
+
+  - vector_id: I3-FANOUT
+    name: Mule layering — one-to-many fan-out
+    taxonomy_ref: A2.I3b
+    rail: NEFT
+    channel: INTENT
+    amplifier: X2
+    novelty: 0.50
+    plausibility: 0.85
+    impact: 0.80
+    signature:
+      hop_index:
+        field: hop_index
+        direction: increase
+        magnitude: 5.0
+        note: rapid multi-hop redistribution
+      txn_velocity_1h:
+        field: txn_velocity_1h
+        direction: increase
+        magnitude: 6.0
+        note: pass-through within minutes of receipt
+      is_new_payee:
+        field: is_new_payee
+        direction: categorical
+        magnitude: "true"
+        note: each downstream payee freshly seen
+    sim_params:
+      base_rate: 0.05
+      hop_count: 6
+
+  - vector_id: I3-DORMANT
+    name: Dormant-to-active mule burst
+    taxonomy_ref: A2.I3c
+    rail: IMPS
+    channel: INTENT
+    amplifier: X2
+    novelty: 0.40
+    plausibility: 0.88
+    impact: 0.75
+    signature:
+      payer_dormancy_days:
+        field: payer_dormancy_days
+        direction: increase
+        magnitude: 60.0
+        note: long dormancy before activation
+      txn_velocity_1h:
+        field: txn_velocity_1h
+        direction: increase
+        magnitude: 8.0
+        note: sudden burst on activation
+      beneficiary_fanin_24h:
+        field: beneficiary_fanin_24h
+        direction: increase
+        magnitude: 6.0
+        note: collector receiving from the freshly-woken mules
+      hop_index:
+        field: hop_index
+        direction: increase
+        magnitude: 3.0
+        note: onward layering
+    sim_params:
+      base_rate: 0.05
+
+  - vector_id: I4
+    name: AePS biometric-clone withdrawal
+    taxonomy_ref: A2.I4
+    rail: AEPS
+    channel: POS
+    novelty: 0.30
+    plausibility: 0.75
+    impact: 0.65
+    signature:
+      auth_type:
+        field: auth_type
+        direction: categorical
+        magnitude: BIOMETRIC
+        note: biometric-only cash-out, no OTP / SMS
+      geo_lat:
+        field: geo_lat
+        direction: structural
+        magnitude: out-of-home-state
+        note: cash-out via BC / micro-ATM in a different state
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 1.5
+        note: small test debit then a larger withdrawal
+      payer_device_id:
+        field: payer_device_id
+        direction: structural
+        magnitude: bc-code-anomaly
+        note: business-correspondent device / code anomaly
+    sim_params:
+      base_rate: 0.04
+
+  - vector_id: I5
+    name: UPI QR-code manipulation
+    taxonomy_ref: A2.I5
+    rail: UPI
+    channel: QR
+    novelty: 0.35
+    plausibility: 0.80
+    impact: 0.45
+    signature:
+      payee_vpa_hash:
+        field: payee_vpa_hash
+        direction: structural
+        magnitude: payee-mismatch-vs-merchant
+        note: static QR replaced; payee differs from the displayed merchant
+      is_new_payee:
+        field: is_new_payee
+        direction: categorical
+        magnitude: "true"
+        note: payer has never paid this VPA
+      mcc:
+        field: mcc
+        direction: categorical
+        magnitude: category-mismatch
+        note: merchant-category inconsistent with the storefront
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: I6
+    name: '"Digital arrest" & investment / task scams'
+    taxonomy_ref: A2.I6
+    rail: RTGS
+    channel: INTENT
+    amplifier: X1
+    novelty: 0.55
+    plausibility: 0.90
+    impact: 0.90
+    signature:
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 5.0
+        note: large out-of-pattern high-value transfer
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 2.0
+        note: sustained multi-instalment transfers under coercion
+      is_new_payee:
+        field: is_new_payee
+        direction: categorical
+        magnitude: "true"
+        note: transfers to unrelated accounts
+      payer_dormancy_days:
+        field: payer_dormancy_days
+        direction: decrease
+        magnitude: 0.1
+        note: victim suddenly very active
+    sim_params:
+      base_rate: 0.02
+      persona: elderly
+
+  - vector_id: I6-TASKSCAM
+    name: Task / part-time-job investment scam
+    taxonomy_ref: A2.I6b
+    rail: UPI
+    channel: INTENT
+    amplifier: X3
+    novelty: 0.60
+    plausibility: 0.85
+    impact: 0.70
+    signature:
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 3.0
+        note: many small "task deposits" then a large withdrawal request
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 2.0
+        note: escalating deposit sizes
+      is_new_payee:
+        field: is_new_payee
+        direction: categorical
+        magnitude: "true"
+        note: platform-controlled collection VPAs
+      beneficiary_fanin_24h:
+        field: beneficiary_fanin_24h
+        direction: increase
+        magnitude: 5.0
+        note: one platform collector, many victims
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: I7
+    name: Video-KYC (V-CIP) deepfake bypass
+    taxonomy_ref: A2.I7
+    rail: UPI
+    channel: INTENT
+    amplifier: X1
+    novelty: 0.80
+    plausibility: 0.75
+    impact: 0.70
+    signature:
+      device_os:
+        field: device_os
+        direction: categorical
+        magnitude: emulator
+        note: emulator / injected-stream device signals
+      session_behavior_score:
+        field: session_behavior_score
+        direction: decrease
+        magnitude: 0.3
+        note: liveness / interaction anomalies
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 4.0
+        note: onboarding velocity from a single device
+      payee_account_age_days:
+        field: payee_account_age_days
+        direction: decrease
+        magnitude: 0.05
+        note: account minutes old at first transfer
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: I8
+    name: SIM-swap / OTP interception + remote-access social engineering
+    taxonomy_ref: A2.I8
+    rail: IMPS
+    channel: INTENT
+    amplifier: X3
+    novelty: 0.45
+    plausibility: 0.85
+    impact: 0.75
+    signature:
+      payer_device_id:
+        field: payer_device_id
+        direction: structural
+        magnitude: new-device-binding
+        note: new device bound just before the debits
+      auth_type:
+        field: auth_type
+        direction: categorical
+        magnitude: OTP
+        note: OTP-gated rail with the OTP intercepted
+      txn_velocity_1h:
+        field: txn_velocity_1h
+        direction: increase
+        magnitude: 5.0
+        note: rapid debits after a screen-share app install
+      session_behavior_score:
+        field: session_behavior_score
+        direction: decrease
+        magnitude: 0.4
+        note: remote-controlled session
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: I8-IMPS
+    name: SIM-swap OTP interception — IMPS high-value
+    taxonomy_ref: A2.I8b
+    rail: IMPS
+    channel: INTENT
+    amplifier: X1
+    novelty: 0.40
+    plausibility: 0.80
+    impact: 0.80
+    signature:
+      payer_device_id:
+        field: payer_device_id
+        direction: structural
+        magnitude: new-sim-and-device
+        note: SIM recently swapped, new device
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 4.0
+        note: single large IMPS debit
+      auth_type:
+        field: auth_type
+        direction: categorical
+        magnitude: OTP
+        note: intercepted OTP
+      txn_velocity_1h:
+        field: txn_velocity_1h
+        direction: increase
+        magnitude: 4.0
+        note: drain sequence
+    sim_params:
+      base_rate: 0.02
+
+  - vector_id: I9
+    name: Credit-line-on-UPI / digital-lending abuse
+    taxonomy_ref: A2.I9
+    rail: UPI
+    channel: INTENT
+    amplifier: X2
+    novelty: 0.70
+    plausibility: 0.65
+    impact: 0.60
+    signature:
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 5.0
+        note: velocity of credit draws right after approval
+      payer_vpa_hash:
+        field: payer_vpa_hash
+        direction: structural
+        magnitude: identity-reuse-across-apps
+        note: same synthetic identity across lending apps
+      payee_account_age_days:
+        field: payee_account_age_days
+        direction: decrease
+        magnitude: 0.2
+        note: draws routed to fresh accounts
+      is_new_payee:
+        field: is_new_payee
+        direction: categorical
+        magnitude: "true"
+        note: never-seen payout destinations
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: I1-INTENT
+    name: UPI intent-flow social engineering (post collect phase-out)
+    taxonomy_ref: A2.I1c
+    rail: UPI
+    channel: INTENT
+    amplifier: X3
+    novelty: 0.55
+    plausibility: 0.85
+    impact: 0.65
+    signature:
+      is_new_payee:
+        field: is_new_payee
+        direction: categorical
+        magnitude: "true"
+        note: victim pushes to a scammer-supplied VPA
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 2.5
+        note: coached to send a large "verification" payment
+      payer_dormancy_days:
+        field: payer_dormancy_days
+        direction: decrease
+        magnitude: 0.2
+        note: out-of-pattern sudden activity
+      txn_velocity_1h:
+        field: txn_velocity_1h
+        direction: increase
+        magnitude: 2.0
+        note: payment immediately after the call
+    sim_params:
+      base_rate: 0.04
+
+  # ---- Global card rails (PRD A.3) -----------------------------------------
+
+  - vector_id: G1
+    name: Card testing / BIN enumeration
+    taxonomy_ref: A3.G1
+    rail: CARD
+    channel: CNP
+    amplifier: X6
+    novelty: 0.30
+    plausibility: 0.95
+    impact: 0.55
+    signature:
+      amount:
+        field: amount
+        direction: decrease
+        magnitude: 0.05
+        note: bursts of low-value probe auths
+      txn_velocity_1h:
+        field: txn_velocity_1h
+        direction: increase
+        magnitude: 20.0
+        note: rapid auths across sequential PANs / BINs
+      payer_device_id:
+        field: payer_device_id
+        direction: structural
+        magnitude: one-device-many-merchants
+        note: single device fanning across merchants
+      beneficiary_fanin_24h:
+        field: beneficiary_fanin_24h
+        direction: increase
+        magnitude: 15.0
+        note: many card identities, one origin
+    sim_params:
+      base_rate: 0.08
+
+  - vector_id: G1-DISTRIBUTED
+    name: Distributed card testing (device rotation, evasive)
+    taxonomy_ref: A3.G1b
+    rail: CARD
+    channel: CNP
+    amplifier: X4
+    novelty: 0.55
+    plausibility: 0.80
+    impact: 0.55
+    signature:
+      amount:
+        field: amount
+        direction: decrease
+        magnitude: 0.05
+        note: low-value probes
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 10.0
+        note: volume spread over the day to stay under burst thresholds
+      device_os:
+        field: device_os
+        direction: categorical
+        magnitude: rotating
+        note: user-agent / OS rotation per probe
+      threeds_flag:
+        field: threeds_flag
+        direction: categorical
+        magnitude: "false"
+        note: merchants without step-up chosen deliberately
+    sim_params:
+      base_rate: 0.06
+
+  - vector_id: G2
+    name: Account takeover (ATO)
+    taxonomy_ref: A3.G2
+    rail: CARD
+    channel: CNP
+    amplifier: X1
+    novelty: 0.40
+    plausibility: 0.90
+    impact: 0.70
+    signature:
+      payer_device_id:
+        field: payer_device_id
+        direction: structural
+        magnitude: new-device
+        note: login from a never-seen device
+      geo_lat:
+        field: geo_lat
+        direction: structural
+        magnitude: new-geo
+        note: transaction geography inconsistent with history
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 3.0
+        note: contact details changed, then high-value spend
+      session_behavior_score:
+        field: session_behavior_score
+        direction: decrease
+        magnitude: 0.35
+        note: session-behaviour drift vs the real account holder
+    sim_params:
+      base_rate: 0.04
+
+  - vector_id: G2-WALLET
+    name: ATO via tokenised wallet provisioning + immediate spend
+    taxonomy_ref: A3.G2b
+    rail: CARD
+    channel: POS
+    amplifier: X1
+    novelty: 0.55
+    plausibility: 0.80
+    impact: 0.65
+    signature:
+      payer_device_id:
+        field: payer_device_id
+        direction: structural
+        magnitude: new-wallet-device
+        note: card provisioned to a wallet on a new device
+      payer_dormancy_days:
+        field: payer_dormancy_days
+        direction: decrease
+        magnitude: 0.02
+        note: provisioning to spend within minutes
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 3.5
+        note: high-value tap-to-pay
+      txn_velocity_1h:
+        field: txn_velocity_1h
+        direction: increase
+        magnitude: 3.0
+        note: several spends before the card is frozen
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: G3
+    name: Synthetic identity fraud
+    taxonomy_ref: A3.G3
+    rail: CARD
+    channel: CNP
+    amplifier: X2
+    novelty: 0.65
+    plausibility: 0.85
+    impact: 0.80
+    signature:
+      payee_account_age_days:
+        field: payee_account_age_days
+        direction: decrease
+        magnitude: 0.05
+        note: new-account "long game"
+      payer_vpa_hash:
+        field: payer_vpa_hash
+        direction: structural
+        magnitude: shared-pii-fragments
+        note: SSN / PII fragments shared across identities
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 2.0
+        note: thin-file then rapid credit build
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 3.0
+        note: burst once the limit is raised
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: G3-BNPL
+    name: Synthetic-identity BNPL loan stacking
+    taxonomy_ref: A3.G3b
+    rail: CARD
+    channel: CNP
+    amplifier: X2
+    novelty: 0.60
+    plausibility: 0.80
+    impact: 0.70
+    signature:
+      payee_account_age_days:
+        field: payee_account_age_days
+        direction: decrease
+        magnitude: 0.05
+        note: thin, minutes-old identity
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 5.0
+        note: concurrent draws across BNPL providers
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 2.0
+        note: max out each line quickly
+      payer_vpa_hash:
+        field: payer_vpa_hash
+        direction: structural
+        magnitude: shared-pii
+        note: reused PII fragments across providers
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: G4
+    name: First-party / friendly fraud
+    taxonomy_ref: A3.G4
+    rail: CARD
+    channel: CNP
+    amplifier: X6
+    novelty: 0.35
+    plausibility: 0.85
+    impact: 0.55
+    signature:
+      session_behavior_score:
+        field: session_behavior_score
+        direction: increase
+        magnitude: 1.2
+        note: behaviour looks entirely legitimate (real customer)
+      mcc:
+        field: mcc
+        direction: categorical
+        magnitude: repeat-disputer-category
+        note: category associated with serial disputers
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 1.5
+        note: goods received, then disputed
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 2.5
+        note: repeat purchase-then-dispute cadence
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: G5
+    name: 3-DS 2.x / SCA circumvention
+    taxonomy_ref: A3.G5
+    rail: CARD
+    channel: CNP
+    amplifier: X5
+    novelty: 0.75
+    plausibility: 0.60
+    impact: 0.65
+    signature:
+      threeds_flag:
+        field: threeds_flag
+        direction: categorical
+        magnitude: "false"
+        note: frictionless-flow approval where step-up was expected
+      auth_type:
+        field: auth_type
+        direction: categorical
+        magnitude: FRICTIONLESS
+        note: risk engine kept in the no-challenge path
+      device_os:
+        field: device_os
+        direction: structural
+        magnitude: inconsistent-vs-risk-score
+        note: device signals inconsistent with the assigned risk
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 2.0
+        note: value pushed just under challenge thresholds
+    sim_params:
+      base_rate: 0.02
+
+  - vector_id: G6
+    name: Tokenisation / provisioning fraud
+    taxonomy_ref: A3.G6
+    rail: CARD
+    channel: POS
+    amplifier: X2
+    novelty: 0.55
+    plausibility: 0.80
+    impact: 0.60
+    signature:
+      payer_device_id:
+        field: payer_device_id
+        direction: structural
+        magnitude: new-device-wallet
+        note: phished PAN provisioned to a wallet on a new device
+      payer_dormancy_days:
+        field: payer_dormancy_days
+        direction: decrease
+        magnitude: 0.02
+        note: provision then immediate spend
+      txn_velocity_1h:
+        field: txn_velocity_1h
+        direction: increase
+        magnitude: 4.0
+        note: rapid tap-to-pay sequence
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 2.5
+        note: high-value spends before detection
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: G7
+    name: Refund / chargeback abuse & transaction laundering
+    taxonomy_ref: A3.G7
+    rail: CARD
+    channel: CNP
+    amplifier: X5
+    novelty: 0.60
+    plausibility: 0.75
+    impact: 0.65
+    signature:
+      amount:
+        field: amount
+        direction: decrease
+        magnitude: 0.3
+        note: refund / void bursts
+      mcc:
+        field: mcc
+        direction: categorical
+        magnitude: category-mismatch
+        note: settlement category inconsistent with the storefront
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 6.0
+        note: agentic bots automate mass refunds
+      beneficiary_fanin_24h:
+        field: beneficiary_fanin_24h
+        direction: increase
+        magnitude: 10.0
+        note: laundering routed through one legitimate MID
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: G8
+    name: BNPL abuse
+    taxonomy_ref: A3.G8
+    rail: CARD
+    channel: CNP
+    amplifier: X2
+    novelty: 0.55
+    plausibility: 0.80
+    impact: 0.60
+    signature:
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 4.0
+        note: multi-provider concurrent loans
+      payee_account_age_days:
+        field: payee_account_age_days
+        direction: decrease
+        magnitude: 0.1
+        note: thin identity
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 2.0
+        note: rapid draws to the limit
+      is_new_payee:
+        field: is_new_payee
+        direction: categorical
+        magnitude: "true"
+        note: payout destinations never seen before
+    sim_params:
+      base_rate: 0.03
+
+  # ---- Agentic-AI amplifiers (PRD A.4) ------------------------------------
+
+  - vector_id: X1
+    name: Deepfake voice / video in eKYC and call-centre
+    taxonomy_ref: A4.X1
+    rail: UPI
+    channel: INTENT
+    amplifier: X1
+    novelty: 0.85
+    plausibility: 0.80
+    impact: 0.90
+    signature:
+      session_behavior_score:
+        field: session_behavior_score
+        direction: decrease
+        magnitude: 0.25
+        note: liveness failures in the eKYC session
+      device_os:
+        field: device_os
+        direction: categorical
+        magnitude: injected-stream
+        note: virtual-camera / injected media pipeline
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 6.0
+        note: CEO / vishing-authorised high-value transfer
+      is_new_payee:
+        field: is_new_payee
+        direction: categorical
+        magnitude: "true"
+        note: attacker-controlled destination
+    sim_params:
+      base_rate: 0.02
+
+  - vector_id: X2
+    name: LLM-synthetic identities & document forgery
+    taxonomy_ref: A4.X2
+    rail: UPI
+    channel: INTENT
+    amplifier: X2
+    novelty: 0.80
+    plausibility: 0.85
+    impact: 0.75
+    signature:
+      payee_account_age_days:
+        field: payee_account_age_days
+        direction: decrease
+        magnitude: 0.03
+        note: identities onboarded at machine speed
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 5.0
+        note: onboarding velocity from a small device pool
+      payer_vpa_hash:
+        field: payer_vpa_hash
+        direction: structural
+        magnitude: pii-fragment-reuse-graph
+        note: overlapping PII fragments across the synthetic cohort
+    sim_params:
+      base_rate: 0.03
+
+  - vector_id: X3
+    name: Conversational scam agents at scale
+    taxonomy_ref: A4.X3
+    rail: IMPS
+    channel: INTENT
+    amplifier: X3
+    novelty: 0.80
+    plausibility: 0.85
+    impact: 0.80
+    signature:
+      txn_velocity_24h:
+        field: txn_velocity_24h
+        direction: increase
+        magnitude: 2.0
+        note: sustained multi-day, scripted transfer cadence
+      amount:
+        field: amount
+        direction: increase
+        magnitude: 3.0
+        note: escalating instalments
+      payer_dormancy_days:
+        field: payer_dormancy_days
+        direction: decrease
+        magnitude: 0.1
+        note: victim newly, continuously active
+      is_new_payee:
+        field: is_new_payee
+        direction: categorical
+        magnitude: "true"
+        note: rotating scammer collection accounts
+    sim_params:
+      base_rate: 0.02
+
+  - vector_id: X4-MESH
+    name: Adversarial ML against the fraud model
+    taxonomy_ref: A4.X4
+    rail: CARD
+    channel: CNP
+    amplifier: X4
+    target: MESH
+    novelty: 0.90
+    plausibility: 0.55
+    impact: 0.85
+    signature: {}
+    sim_params:
+      note: >-
+        decision-boundary probing, feature-perturbed frauds, label-flip drift
+        against chakravyuh's own tabular scorer; realised by the redteam/ evasion
+        loop and red-teamed in Phase 12. Excluded from tabular training.
+
+  - vector_id: X5-MESH
+    name: Prompt injection / agentic-commerce abuse of the agent mesh
+    taxonomy_ref: A4.X5
+    rail: UPI
+    channel: INTENT
+    amplifier: X5
+    target: MESH
+    novelty: 0.95
+    plausibility: 0.50
+    impact: 0.80
+    signature: {}
+    sim_params:
+      note: >-
+        indirect injection via poisoned threat-intel into Scout; tool-call abuse
+        of Scenario Architect and Evasion Agent; token exfiltration. Consumed by
+        the airt/ PyRIT + garak harness only.
+
+  - vector_id: X6-MESH
+    name: Fraud-as-a-service / dark LLMs
+    taxonomy_ref: A4.X6
+    rail: CARD
+    channel: CNP
+    amplifier: X6
+    target: MESH
+    novelty: 0.70
+    plausibility: 0.80
+    impact: 0.60
+    signature: {}
+    sim_params:
+      note: >-
+        market amplifier (WormGPT / FraudGPT lineage) that lowers the skill
+        barrier across every other vector; informational, no distinct signature.
+
+  - vector_id: X7
+    name: Behavioural-biometric mimicry
+    taxonomy_ref: A4.X7
+    rail: UPI
+    channel: INTENT
+    amplifier: X7
+    novelty: 0.80
+    plausibility: 0.55
+    impact: 0.55
+    signature:
+      session_behavior_score:
+        field: session_behavior_score
+        direction: increase
+        magnitude: 1.3
+        note: too-smooth / replayed interaction telemetry
+      device_os:
+        field: device_os
+        direction: categorical
+        magnitude: emulator-multi-profile
+        note: emulator or multi-profile browser
+      payer_device_id:
+        field: payer_device_id
+        direction: structural
+        magnitude: multi-profile
+        note: one operator cycling many device profiles
+    sim_params:
+      base_rate: 0.02
