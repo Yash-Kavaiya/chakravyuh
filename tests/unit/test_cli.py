@@ -22,7 +22,6 @@ def test_help_lists_the_top_level_commands() -> None:
 @pytest.mark.parametrize(
     "argv",
     [
-        ["data", "prepare"],
         ["genome", "seed"],
         ["genome", "list"],
         ["train", "baseline"],

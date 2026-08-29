@@ -22,10 +22,12 @@ boosted model served from ONNX at sub-100ms.
 
 ## Status
 
-Phase 0 (skeleton) complete: project tooling, the `schema/` contract package,
-config/telemetry/logging, and the `chakra` CLI skeleton. See
-[the implementation plan](../../.claude/plans/create-full-in-details-inherited-koala.md)
-for the phase sequence, [docs/architecture.md](docs/architecture.md), and
+Phases 0–1 complete: project tooling, the `schema/` contract package,
+config/telemetry/logging, the `chakra` CLI, and the data foundation — per-source
+loaders (`ieee_cis`, `ulb`, `paysim`) onto the canonical schema, `unify()` with a
+label-leakage guard, temporal split + fixed-FPR threshold helpers, and
+`chakra data prepare [--from-fixtures]`. See
+[docs/architecture.md](docs/architecture.md) and
 [docs/interface-contracts.md](docs/interface-contracts.md).
 
 ## Quickstart

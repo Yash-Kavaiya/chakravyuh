@@ -84,27 +84,27 @@ class TxnRecord(BaseModel):
     rail: Rail
     channel: Channel
     amount: float = Field(gt=0)
-    payer_vpa_hash: str
-    payee_vpa_hash: str
-    payer_bank: str
-    payee_bank: str
+    payer_vpa_hash: str | None = None
+    payee_vpa_hash: str | None = None
+    payer_bank: str | None = None
+    payee_bank: str | None = None
     mcc: str | None = None
     payer_device_id: str | None = None
     device_os: str | None = None
     ip_hash: str | None = None
     geo_lat: float | None = Field(default=None, ge=-90.0, le=90.0)
     geo_long: float | None = Field(default=None, ge=-180.0, le=180.0)
-    is_new_payee: bool
+    is_new_payee: bool | None = None
     payee_account_age_days: int | None = Field(default=None, ge=0)
-    txn_velocity_1h: int = Field(ge=0)
-    txn_velocity_24h: int = Field(ge=0)
-    payer_dormancy_days: int = Field(ge=0)
+    txn_velocity_1h: int | None = Field(default=None, ge=0)
+    txn_velocity_24h: int | None = Field(default=None, ge=0)
+    payer_dormancy_days: int | None = Field(default=None, ge=0)
     mandate_id: str | None = None
-    auth_type: AuthType
-    threeds_flag: bool
+    auth_type: AuthType | None = None
+    threeds_flag: bool | None = None
     session_behavior_score: float | None = Field(default=None, ge=0.0, le=1.0)
-    beneficiary_fanin_24h: int = Field(ge=0)
-    hop_index: int = Field(ge=0)
+    beneficiary_fanin_24h: int | None = Field(default=None, ge=0)
+    hop_index: int | None = Field(default=None, ge=0)
     label: Label | None = None
     attack_class: AttackClass | None = None
 
@@ -118,6 +118,7 @@ def _not_in_future(series: pd.Series[pd.Timestamp]) -> pd.Series[bool]:
 
 
 def _build_schema(*, allow_unlabeled: bool) -> pa.DataFrameSchema:
+    # Always-present, always-populated raw core.
     columns: dict[str, pa.Column] = {
         "txn_id": pa.Column(str, nullable=False, coerce=True),
         "timestamp": pa.Column(
@@ -128,29 +129,33 @@ def _build_schema(*, allow_unlabeled: bool) -> pa.DataFrameSchema:
         "rail": pa.Column(str, pa.Check.isin(_enum_values(Rail)), coerce=True),
         "channel": pa.Column(str, pa.Check.isin(_enum_values(Channel)), coerce=True),
         "amount": pa.Column(float, pa.Check.gt(0), coerce=True),
-        "payer_vpa_hash": pa.Column(str, nullable=False, coerce=True),
-        "payee_vpa_hash": pa.Column(str, nullable=False, coerce=True),
-        "payer_bank": pa.Column(str, nullable=False, coerce=True),
-        "payee_bank": pa.Column(str, nullable=False, coerce=True),
+        # Rail-/dataset-dependent raw fields — the column is required, the value may be NA.
+        "payer_vpa_hash": pa.Column(str, nullable=True, coerce=True),
+        "payee_vpa_hash": pa.Column(str, nullable=True, coerce=True),
+        "payer_bank": pa.Column(str, nullable=True, coerce=True),
+        "payee_bank": pa.Column(str, nullable=True, coerce=True),
         "mcc": pa.Column(str, nullable=True, coerce=True),
         "payer_device_id": pa.Column(str, nullable=True, coerce=True),
         "device_os": pa.Column(str, nullable=True, coerce=True),
         "ip_hash": pa.Column(str, nullable=True, coerce=True),
         "geo_lat": pa.Column(float, pa.Check.in_range(-90.0, 90.0), nullable=True, coerce=True),
         "geo_long": pa.Column(float, pa.Check.in_range(-180.0, 180.0), nullable=True, coerce=True),
-        "is_new_payee": pa.Column(bool, coerce=True),
-        "payee_account_age_days": pa.Column("Int64", pa.Check.ge(0), nullable=True, coerce=True),
-        "txn_velocity_1h": pa.Column("Int64", pa.Check.ge(0), coerce=True),
-        "txn_velocity_24h": pa.Column("Int64", pa.Check.ge(0), coerce=True),
-        "payer_dormancy_days": pa.Column("Int64", pa.Check.ge(0), coerce=True),
         "mandate_id": pa.Column(str, nullable=True, coerce=True),
-        "auth_type": pa.Column(str, pa.Check.isin(_enum_values(AuthType)), coerce=True),
-        "threeds_flag": pa.Column(bool, coerce=True),
+        "auth_type": pa.Column(
+            str, pa.Check.isin(_enum_values(AuthType)), nullable=True, coerce=True
+        ),
+        "threeds_flag": pa.Column("boolean", nullable=True, coerce=True),
+        # Derived features — NA in unified.parquet, populated by the features pipeline (Phase 2).
+        "is_new_payee": pa.Column("boolean", nullable=True, coerce=True),
+        "payee_account_age_days": pa.Column("Int64", pa.Check.ge(0), nullable=True, coerce=True),
+        "txn_velocity_1h": pa.Column("Int64", pa.Check.ge(0), nullable=True, coerce=True),
+        "txn_velocity_24h": pa.Column("Int64", pa.Check.ge(0), nullable=True, coerce=True),
+        "payer_dormancy_days": pa.Column("Int64", pa.Check.ge(0), nullable=True, coerce=True),
         "session_behavior_score": pa.Column(
             float, pa.Check.in_range(0.0, 1.0), nullable=True, coerce=True
         ),
-        "beneficiary_fanin_24h": pa.Column("Int64", pa.Check.ge(0), coerce=True),
-        "hop_index": pa.Column("Int64", pa.Check.ge(0), coerce=True),
+        "beneficiary_fanin_24h": pa.Column("Int64", pa.Check.ge(0), nullable=True, coerce=True),
+        "hop_index": pa.Column("Int64", pa.Check.ge(0), nullable=True, coerce=True),
     }
     if not allow_unlabeled:
         columns["label"] = pa.Column(str, pa.Check.isin(_enum_values(Label)), coerce=True)

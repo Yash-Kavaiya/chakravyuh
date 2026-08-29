@@ -1,0 +1,38 @@
+# Public base datasets. `chakra data prepare` downloads these from Kaggle;
+# `chakra data prepare --from-fixtures` uses the committed data/fixtures/ slices
+# and never touches the network.
+
+ieee_cis:
+  kaggle: ieee-fraud-detection
+  kind: competition
+  files: [train_transaction.csv, train_identity.csv]
+  license: "Kaggle competition rules (Vesta) — research use"
+  rows: 590540
+  fraud_rate: 0.035
+  fixture: ieee_cis_sample.csv
+  notes: >
+    Richest real CNP feature set. TransactionDT is seconds from an undocumented
+    epoch; only relative order is used.
+
+ulb:
+  kaggle: mlg-ulb/creditcardfraud
+  kind: dataset
+  files: [creditcard.csv]
+  license: "Open Database License (ODbL) 1.0"
+  rows: 284807
+  fraud_rate: 0.00172
+  fixture: ulb_sample.csv
+  notes: PCA-anonymised (V1..V28). Only Time / Amount / Class map to the schema.
+
+paysim:
+  kaggle: ealaxi/paysim1
+  kind: dataset
+  files: [PS_20174392719_1491204439457_log.csv]
+  license: "CC BY-SA 4.0"
+  rows: 6362620
+  fraud_rate: 0.00129
+  fixture: paysim_sample.csv
+  optional: true
+  notes: >
+    Simulated mobile-money. The oldbalance*/newbalance* columns leak the label
+    and are never mapped.

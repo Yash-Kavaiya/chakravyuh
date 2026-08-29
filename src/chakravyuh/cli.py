@@ -30,9 +30,24 @@ def _todo(phase: str) -> None:
 
 
 @data_app.command("prepare")
-def data_prepare() -> None:
+def data_prepare(
+    from_fixtures: bool = typer.Option(
+        False, "--from-fixtures", help="Unify the committed data/fixtures/ slices (offline)."
+    ),
+    source: list[str] | None = typer.Option(
+        None, "--source", help="Restrict to these sources (repeatable)."
+    ),
+    profile: str | None = typer.Option(None, help="Config profile to load."),
+) -> None:
     """Download + unify the base datasets into data/interim/unified.parquet."""
-    _todo("Phase 1: data foundation + unified schema")
+    from chakravyuh.config import load_settings
+    from chakravyuh.data.prepare import prepare, prepare_from_fixtures
+    from chakravyuh.data.sources import DEFAULT_SOURCES
+
+    settings = load_settings(profile)
+    sources = tuple(source) if source else DEFAULT_SOURCES
+    out = prepare_from_fixtures(settings, sources) if from_fixtures else prepare(settings, sources)
+    typer.echo(f"wrote {out}")
 
 
 @genome_app.command("seed")

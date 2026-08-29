@@ -61,10 +61,11 @@ class Label(StrEnum):
 
 
 class AttackClass(StrEnum):
-    """Attack taxonomy identifier (PRD Part A), or ``NONE`` for legitimate rows.
+    """Attack taxonomy identifier (PRD Part A).
 
     India rails ``I1`` to ``I9``, global card rails ``G1`` to ``G8``, agentic-AI
-    amplifiers ``X1`` to ``X7``.
+    amplifiers ``X1`` to ``X7``. ``NONE`` for legitimate rows; ``UNKNOWN`` for a
+    real dataset's fraud whose typology is not labelled.
     """
 
     I1 = "I1"
@@ -92,6 +93,7 @@ class AttackClass(StrEnum):
     X6 = "X6"
     X7 = "X7"
     NONE = "NONE"
+    UNKNOWN = "UNKNOWN"
 
 
 class Amplifier(StrEnum):

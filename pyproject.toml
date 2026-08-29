@@ -22,11 +22,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Heavy, phase-scoped extras — installed only when their phase begins, so the
-# core install stays lean and CI resolves fast.
+# Phase-scoped extras — installed when their phase begins, so the core install
+# stays lean and CI resolves fast.
+#   data -> Kaggle downloads (kagglehub)
 #   ml   -> detect / generate / fidelity   (xgboost, scikit-learn, shap, sdv, sdmetrics, onnx, skl2onnx)
 #   gpu  -> tabular diffusion               (torch, ...)
 #   airt -> agentic red-team, Phase 12      (pyrit, garak)
+data = [
+    "kagglehub>=0.3",
+]
 ml = [
     "scikit-learn>=1.5",
     "xgboost>=2.1",
@@ -71,7 +75,10 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["PLR2004", "S101", "PLR0915"]
-"src/chakravyuh/cli.py" = ["B008"] # typer requires Option/Argument calls in defaults
+"src/chakravyuh/cli.py" = [
+    "B008",    # typer requires Option/Argument calls in defaults
+    "PLC0415", # commands lazy-import their deps to keep `chakra --help` fast
+]
 
 [tool.ruff.lint.isort]
 known-first-party = ["chakravyuh"]
@@ -86,7 +93,15 @@ plugins = ["pydantic.mypy"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["pandera.*", "duckdb.*", "shap.*", "sdv.*", "sdmetrics.*", "xgboost.*"]
+module = [
+    "pandera.*",
+    "duckdb.*",
+    "shap.*",
+    "sdv.*",
+    "sdmetrics.*",
+    "xgboost.*",
+    "kagglehub.*",
+]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

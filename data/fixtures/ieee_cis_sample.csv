@@ -1,0 +1,141 @@
+TransactionID,isFraud,TransactionDT,TransactionAmt,ProductCD,card4,card6,P_emaildomain,DeviceType,DeviceInfo,addr1
+2987000,0,134285,12.96,R,american express,credit,,,Trident/7.0,256
+2987001,0,324594,27.79,S,discover,credit,hotmail.com,desktop,iOS Device,322
+2987002,0,387886,121.11,W,visa,debit,,mobile,Trident/7.0,259
+2987003,0,400709,7.29,R,discover,credit,hotmail.com,,iOS Device,103
+2987004,0,538115,69.99,S,american express,debit,yahoo.com,desktop,iOS Device,415
+2987005,0,667819,69.68,H,american express,debit,yahoo.com,,,294
+2987006,1,678267,16.07,H,mastercard,debit,yahoo.com,desktop,SAMSUNG SM-G950F,459
+2987007,0,782152,29.02,R,visa,credit,yahoo.com,desktop,iOS Device,187
+2987008,0,842579,97.34,S,visa,debit,,desktop,MacOS,199
+2987009,0,842663,90.94,C,american express,credit,yahoo.com,,SAMSUNG SM-G950F,413
+2987010,0,1009036,39.13,H,discover,debit,hotmail.com,,Windows,407
+2987011,0,1111193,31.56,R,american express,debit,hotmail.com,desktop,,321
+2987012,0,1400596,34.86,C,mastercard,debit,yahoo.com,,MacOS,364
+2987013,0,1433102,86.8,C,discover,debit,hotmail.com,desktop,,482
+2987014,0,1525856,18.51,R,discover,debit,gmail.com,,Trident/7.0,486
+2987015,0,1712699,63.15,C,visa,credit,hotmail.com,desktop,Windows,494
+2987016,0,1762774,17.33,R,visa,credit,gmail.com,desktop,Trident/7.0,536
+2987017,0,1774693,113.88,H,discover,credit,gmail.com,,SAMSUNG SM-G950F,239
+2987018,0,1798917,71.94,S,visa,debit,,,,450
+2987019,0,1951440,146.83,H,discover,debit,,desktop,SAMSUNG SM-G950F,223
+2987020,0,2096857,6.37,R,visa,credit,hotmail.com,mobile,iOS Device,481
+2987021,0,2513365,8.92,W,visa,credit,,,Trident/7.0,513
+2987022,0,2562223,38.15,W,mastercard,debit,hotmail.com,mobile,iOS Device,293
+2987023,0,2606480,162.96,H,mastercard,debit,gmail.com,mobile,MacOS,321
+2987024,0,2624781,23.6,R,mastercard,credit,yahoo.com,,SAMSUNG SM-G950F,151
+2987025,0,2668722,144.75,S,visa,debit,gmail.com,desktop,iOS Device,142
+2987026,0,2828852,70.18,R,discover,debit,hotmail.com,mobile,,187
+2987027,0,2882749,69.67,R,discover,credit,gmail.com,mobile,Windows,120
+2987028,0,2938665,100.47,C,american express,debit,hotmail.com,,MacOS,275
+2987029,0,3112544,27.01,W,discover,debit,,mobile,Windows,535
+2987030,0,3261627,38.21,W,discover,debit,gmail.com,,Trident/7.0,411
+2987031,0,3313743,21.21,H,discover,debit,,mobile,SAMSUNG SM-G950F,354
+2987032,1,3582408,67.29,R,mastercard,credit,hotmail.com,mobile,Windows,420
+2987033,0,3619313,201.98,C,american express,debit,gmail.com,,Windows,123
+2987034,0,3620697,46.48,C,discover,credit,hotmail.com,,Trident/7.0,388
+2987035,0,3725091,89.2,H,american express,debit,yahoo.com,,iOS Device,324
+2987036,0,3786819,81.45,C,discover,credit,hotmail.com,mobile,,150
+2987037,1,3793470,72.06,C,american express,debit,gmail.com,,iOS Device,321
+2987038,0,3829702,54.7,C,mastercard,credit,yahoo.com,mobile,SAMSUNG SM-G950F,392
+2987039,0,3856090,149.77,H,american express,debit,yahoo.com,desktop,Windows,291
+2987040,0,3948372,67.38,S,visa,debit,yahoo.com,,SAMSUNG SM-G950F,505
+2987041,0,4518058,42.91,C,discover,debit,,,Windows,518
+2987042,0,4533615,130.89,C,discover,credit,,mobile,iOS Device,258
+2987043,0,4553661,108.52,R,american express,debit,gmail.com,mobile,,517
+2987044,0,4647854,79.43,W,discover,credit,,mobile,,206
+2987045,0,4659796,57.7,R,mastercard,debit,gmail.com,,MacOS,154
+2987046,0,4709763,180.18,S,mastercard,debit,gmail.com,,,385
+2987047,0,4718119,64.69,H,american express,debit,yahoo.com,,iOS Device,166
+2987048,0,5047878,39.96,W,mastercard,debit,,desktop,SAMSUNG SM-G950F,240
+2987049,0,5670043,97.4,C,visa,credit,hotmail.com,,Trident/7.0,279
+2987050,0,5689661,51.34,W,mastercard,credit,hotmail.com,mobile,,402
+2987051,0,5705486,64.27,S,american express,credit,hotmail.com,desktop,Windows,466
+2987052,0,6026122,49.38,C,mastercard,credit,yahoo.com,desktop,SAMSUNG SM-G950F,492
+2987053,0,6223597,56.89,C,american express,debit,yahoo.com,mobile,iOS Device,374
+2987054,0,6225526,14.6,S,american express,debit,hotmail.com,desktop,MacOS,524
+2987055,0,6233040,32.56,C,mastercard,credit,gmail.com,,,421
+2987056,0,6449280,35.27,C,american express,credit,,mobile,SAMSUNG SM-G950F,484
+2987057,0,6499201,52.75,C,discover,credit,yahoo.com,,,353
+2987058,0,6566955,78.05,C,discover,credit,hotmail.com,,iOS Device,151
+2987059,0,6609455,28.39,W,discover,debit,,mobile,SAMSUNG SM-G950F,192
+2987060,0,6883241,235.31,H,visa,debit,,mobile,,281
+2987061,0,6888655,57.73,R,mastercard,debit,,,Windows,459
+2987062,0,7033751,85.54,S,american express,credit,,mobile,,282
+2987063,0,7068293,25.29,H,visa,credit,gmail.com,mobile,iOS Device,106
+2987064,0,7087938,30.99,C,mastercard,credit,yahoo.com,,MacOS,290
+2987065,0,7232944,181.43,H,visa,debit,,mobile,Windows,407
+2987066,0,7834236,100.52,S,american express,credit,yahoo.com,desktop,,535
+2987067,0,7890748,58.01,W,visa,credit,yahoo.com,,iOS Device,185
+2987068,0,8115828,19.36,W,mastercard,debit,,desktop,,236
+2987069,0,8159081,176.93,W,mastercard,debit,,mobile,Windows,307
+2987070,0,8543243,29.89,W,discover,credit,yahoo.com,mobile,Windows,314
+2987071,0,8588219,44.87,C,mastercard,credit,gmail.com,mobile,Windows,529
+2987072,0,8652693,57.62,H,american express,debit,yahoo.com,desktop,Trident/7.0,275
+2987073,0,8685782,84.19,H,discover,credit,,mobile,SAMSUNG SM-G950F,337
+2987074,0,8746024,65.61,C,visa,credit,hotmail.com,desktop,iOS Device,210
+2987075,0,8891208,63.42,R,mastercard,credit,gmail.com,mobile,Windows,125
+2987076,0,8934002,218.46,H,mastercard,debit,yahoo.com,,iOS Device,272
+2987077,0,8955292,70.59,S,discover,debit,yahoo.com,desktop,Windows,288
+2987078,0,9090918,89.77,C,american express,debit,hotmail.com,desktop,Trident/7.0,175
+2987079,0,9194892,111.19,H,american express,credit,hotmail.com,desktop,,390
+2987080,0,9317814,12.61,R,mastercard,debit,gmail.com,,MacOS,245
+2987081,0,9453644,38.4,H,discover,debit,hotmail.com,,MacOS,124
+2987082,0,9476333,265.43,S,visa,credit,yahoo.com,desktop,SAMSUNG SM-G950F,335
+2987083,0,9559909,34.98,H,mastercard,credit,gmail.com,mobile,iOS Device,211
+2987084,0,9673984,64.81,C,mastercard,credit,yahoo.com,mobile,iOS Device,420
+2987085,0,9899937,24.13,H,visa,debit,gmail.com,,Windows,108
+2987086,0,9918563,24.15,W,visa,debit,gmail.com,mobile,SAMSUNG SM-G950F,438
+2987087,0,10175020,138.98,C,discover,debit,yahoo.com,,Trident/7.0,337
+2987088,0,10191955,46.06,C,discover,debit,,mobile,SAMSUNG SM-G950F,421
+2987089,0,10195937,61.08,C,visa,credit,gmail.com,desktop,Trident/7.0,267
+2987090,0,10225173,51.64,S,visa,debit,,mobile,Windows,488
+2987091,0,10437739,17.45,R,visa,debit,gmail.com,desktop,SAMSUNG SM-G950F,321
+2987092,0,10522869,58.27,W,visa,credit,,mobile,Trident/7.0,538
+2987093,0,10626120,133.93,R,discover,debit,gmail.com,desktop,SAMSUNG SM-G950F,230
+2987094,0,10740514,34.82,W,visa,credit,hotmail.com,mobile,Windows,476
+2987095,0,10780732,90.03,W,american express,credit,yahoo.com,desktop,Windows,388
+2987096,1,10973167,136.19,C,discover,credit,gmail.com,mobile,,507
+2987097,0,10989851,22.59,R,visa,debit,yahoo.com,,iOS Device,176
+2987098,1,11047770,118.51,C,visa,debit,yahoo.com,,iOS Device,325
+2987099,0,11141731,9.83,H,mastercard,debit,hotmail.com,mobile,SAMSUNG SM-G950F,498
+2987100,0,11163736,103.56,R,discover,credit,hotmail.com,mobile,Trident/7.0,207
+2987101,0,11208568,49.75,W,discover,debit,yahoo.com,desktop,,522
+2987102,0,11222280,24.78,S,discover,debit,yahoo.com,desktop,Trident/7.0,525
+2987103,0,11346539,59.01,W,mastercard,debit,gmail.com,mobile,Trident/7.0,316
+2987104,0,11442064,39.52,C,american express,debit,yahoo.com,,,420
+2987105,0,11480839,13.25,W,american express,debit,yahoo.com,desktop,SAMSUNG SM-G950F,304
+2987106,0,11539297,132.46,S,mastercard,debit,,desktop,SAMSUNG SM-G950F,389
+2987107,0,11815732,139.78,C,visa,credit,,desktop,SAMSUNG SM-G950F,478
+2987108,0,12042102,26.98,S,mastercard,debit,,,iOS Device,425
+2987109,0,12047652,46.66,S,discover,credit,yahoo.com,,Windows,227
+2987110,0,12107345,43.64,C,american express,credit,gmail.com,desktop,Windows,355
+2987111,0,12190089,53.14,W,visa,credit,yahoo.com,,,453
+2987112,0,12230354,20.79,W,discover,credit,yahoo.com,desktop,iOS Device,355
+2987113,0,12244291,124.44,W,american express,credit,,desktop,Windows,226
+2987114,1,12261513,67.85,R,mastercard,credit,,mobile,Windows,430
+2987115,0,12484914,28.87,W,visa,debit,yahoo.com,mobile,Windows,416
+2987116,0,12616341,44.33,S,american express,credit,gmail.com,mobile,MacOS,379
+2987117,0,12629717,34.96,R,american express,credit,,desktop,Trident/7.0,246
+2987118,0,12822749,56.61,S,visa,credit,hotmail.com,,Trident/7.0,347
+2987119,0,12875685,102.85,W,discover,credit,,mobile,Trident/7.0,365
+2987120,1,13175937,103.92,W,american express,credit,yahoo.com,,,194
+2987121,0,13183342,25.85,R,visa,credit,yahoo.com,mobile,Trident/7.0,507
+2987122,0,13350074,70.39,W,visa,debit,gmail.com,,iOS Device,361
+2987123,0,13441077,30.96,W,mastercard,credit,hotmail.com,desktop,MacOS,123
+2987124,0,13516935,12.42,W,american express,credit,yahoo.com,mobile,SAMSUNG SM-G950F,218
+2987125,0,13639428,25.96,C,discover,credit,yahoo.com,mobile,iOS Device,455
+2987126,0,13707809,64.66,H,discover,debit,yahoo.com,,Trident/7.0,405
+2987127,0,13739269,15.86,H,american express,debit,gmail.com,mobile,Windows,338
+2987128,0,13741820,36.18,R,discover,debit,,,iOS Device,317
+2987129,0,13783784,89.24,W,mastercard,credit,yahoo.com,mobile,,266
+2987130,0,13822972,36.92,R,american express,credit,yahoo.com,,iOS Device,514
+2987131,0,13848067,35.77,H,american express,debit,hotmail.com,desktop,,254
+2987132,0,14080446,29.03,W,mastercard,debit,,desktop,,465
+2987133,0,14191093,10.71,R,mastercard,debit,,,iOS Device,130
+2987134,0,14251778,52.46,S,american express,credit,hotmail.com,desktop,,334
+2987135,0,14268311,66.08,R,discover,credit,gmail.com,desktop,,213
+2987136,0,14404513,70.27,R,discover,credit,yahoo.com,mobile,,285
+2987137,0,14423601,27.12,S,mastercard,credit,hotmail.com,,MacOS,374
+2987138,0,14575867,27.87,H,american express,credit,,desktop,,129
+2987139,0,14579290,114.16,W,discover,debit,yahoo.com,desktop,iOS Device,142

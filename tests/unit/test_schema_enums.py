@@ -45,6 +45,7 @@ def test_attack_class_covers_taxonomy_families_and_none() -> None:
     for x in range(1, 8):
         assert f"X{x}" in values
     assert "NONE" in values
+    assert "UNKNOWN" in values
 
 
 def test_amplifier_is_x1_to_x7() -> None:

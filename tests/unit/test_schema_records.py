@@ -111,6 +111,26 @@ class TestValidateRecordsFrame:
         out = validate_records(df)
         assert (out["attack_class"] == "I1").all()
 
+    def test_derived_and_rail_specific_columns_may_be_entirely_na(self) -> None:
+        # unified.parquet carries only the raw core; features are added in Phase 2.
+        df = make_txn_frame(5)
+        for col in (
+            "payer_vpa_hash",
+            "payee_bank",
+            "auth_type",
+            "threeds_flag",
+            "is_new_payee",
+            "txn_velocity_1h",
+            "txn_velocity_24h",
+            "payer_dormancy_days",
+            "beneficiary_fanin_24h",
+            "hop_index",
+        ):
+            df[col] = None
+        out = validate_records(df)
+        assert out["txn_velocity_1h"].isna().all()
+        assert out["auth_type"].isna().all()
+
     def test_coerces_slightly_off_dtypes(self) -> None:
         df = make_txn_frame(3)
         df["amount"] = df["amount"].astype("object")
