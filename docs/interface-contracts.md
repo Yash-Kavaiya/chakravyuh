@@ -1,0 +1,121 @@
+# Interface contracts
+
+The seams between chakravyuh components. Every one is a typed model in
+`src/chakravyuh/schema/` with a JSON on-disk form (`model_dump_json` /
+`model_validate_json`). Deterministic agents and LLM agents return the **same**
+types — the loop engine never learns which ran.
+
+> Status: models defined in Phase 0. Stores, engines, and services that produce and
+> consume them arrive in later phases.
+
+---
+
+## 1. Canonical transaction record — `schema/records.py`
+
+`CANONICAL_COLUMNS` — 28 fields, PRD B.1 order. `SCHEMA_VERSION = "1.0.0"`.
+
+- **`TxnRecord`** — row model for the scoring path. `label` / `attack_class` are
+  optional (the authorization path has no ground truth). `extra="forbid"`, frozen.
+- **`validate_records(df, *, allow_unlabeled=False) -> pd.DataFrame`** — pandera
+  schema; coerces dtypes, orders canonical columns first, raises `SchemaError` on
+  the first violation. `allow_unlabeled=True` drops the `label` / `attack_class`
+  requirement.
+
+Enforced: `amount > 0`; `geo_lat ∈ [-90, 90]`; `geo_long ∈ [-180, 180]`;
+`session_behavior_score ∈ [0, 1]`; all counts `≥ 0`; `timestamp` not in the
+future; every enum-typed column ∈ its enum. Nullable: `mcc`, `payer_device_id`,
+`device_os`, `ip_hash`, `geo_lat`, `geo_long`, `payee_account_age_days`,
+`mandate_id`, `session_behavior_score`.
+
+Producers that MUST call `validate_records` before writing: `data.unify`,
+`generate.assemble`, `redteam.curriculum`.
+
+## 2. Attack Genome — `schema/genome.py`
+
+- **`SignatureShift`** `{ field, direction ∈ {increase,decrease,categorical,structural},
+  magnitude: float|str, note }` — `field` must be in `CANONICAL_COLUMNS`.
+- **`AttackVector`** `{ vector_id, name, taxonomy_ref, rail, channel, amplifier?,
+  target ∈ {RAIL,MESH} (default RAIL), signature: dict[str, SignatureShift],
+  sim_params: dict, status ∈ {SEEDED,SIMULATED,DEFENDED,EVADING} (default SEEDED),
+  current_recall? ∈ [0,1], novelty/plausibility/impact ∈ [0,1], rank, speculative,
+  created_round, updated_round, version }`.
+  - **Grounder rule:** for `target == RAIL`, every `signature[*].field` must be a
+    canonical column. `MESH` vectors (PRD X4/X5 attacks on the agent mesh) may
+    carry an empty signature and are excluded from tabular training.
+- **`RecallPoint`** `{ round_id, recall_at_fpr ∈ [0,1], fpr ∈ [0,1] }`.
+
+Legal status transitions (`schema/enums.can_transition`):
+`SEEDED → SIMULATED → DEFENDED → EVADING → DEFENDED`.
+
+The `GenomeStore` (DuckDB CRUD, versioning, `snapshot(round_id)`) arrives in Phase 3.
+
+## 3. SimSpec — `schema/artifacts.SimSpec`
+
+Scenario Architect output. `{ vector_id, n_records ≥ 1, base_rate ∈ [0,1],
+channel_mix: dict, amount_dist: DistSpec, velocity_profile: dict, hop_count?,
+persona: dict, edge_cases: list[str], rng_seed }`.
+`DistSpec = { family, params: dict[str, float] }`.
+
+## 4. Synthetic batch — `schema/artifacts.SyntheticBatchManifest`
+
+On disk: `data/synthetic/<batch_id>/{records.parquet, manifest.json}`.
+`{ batch_id, vector_id, round_id, sim_spec, generator, n_records, n_fraud,
+fraud_rate ∈ [0,1], seed, created_at, schema_version, fidelity_report_id?,
+status ∈ {GENERATED,PASSED,FAILED} (default GENERATED) }`.
+
+## 5. Fidelity gate — `schema/artifacts.FidelityReport`
+
+`{ report_id, batch_id, round_id, statistical: dict (tvd_mean, wasserstein_amount,
+jsd_mean, corr_diff), discriminator_auc ∈ [0,1], tstr_pr_auc, trtr_pr_auc,
+utility_gap, privacy: dict (dcr_p5, mia_auc), thresholds: dict, passed: bool,
+failures: list[str] }`.
+Default gate (tunable in `configs/loop.yaml`): `discriminator_auc ≤ 0.62`,
+`tvd_mean ≤ 0.10`, `utility_gap ≤ 0.15`, `mia_auc ≤ 0.60`.
+
+## 6. Detector — `detect/model.Detector` (Phase 2) + `schema/artifacts`
+
+`Detector.train(df, *, cfg, feature_spec) -> Detector`; `predict_proba(df) ->
+np.ndarray`; `score_one(record) -> ScoreResponse`; `explain(df, top_k=5) ->
+list[ReasonCode]`; `evaluate(df) -> DetectorMetrics`; `save(path) -> ModelCard`;
+`load(path)`.
+
+- **`FeatureSpec`** `{ name, columns: list[str], version, params: dict }`.
+- **`ReasonCode`** `{ feature_label (plain language), contribution, value_text }`.
+- **`ModelCard`** `{ model_version, algorithm, trained_at, n_train, n_features,
+  threshold ∈ [0,1], fpr_budget ∈ [0,1], metrics: dict, feature_spec, git_sha,
+  schema_version }`.
+
+## 7. Evasion round — `schema/artifacts.EvasionResult`
+
+`{ round_id, probes, survivors: list[SurvivingVariant], evasion_rate ∈ [0,1],
+by_class: dict[AttackClass, float], curriculum_batch_id? }`.
+`SurvivingVariant = { parent_vector_id, mutations: list[str], n_samples, mean_score }`.
+
+## 8. Metrics log — `schema/artifacts.RoundMetrics`
+
+`artifacts/runs/<run_id>.jsonl`, one per line; sidecar `<run_id>.meta.json`
+(git sha, config hash, seed, dataset versions, agent modes).
+`{ run_id, round_id, timestamp, detector_version, genome_version, pr_auc,
+recall_at_1pct_fpr, recall_at_0p1pct_fpr, per_class_recall: dict[str, float],
+fpr_actual, ece?, p50_latency_ms, p99_latency_ms, evasion_rate,
+surviving_variants, fidelity_pass_rate, focus_next: list[str],
+agent_mode: dict[str, str], notes }` — all rates ∈ [0, 1].
+
+## Support seams
+
+- **Agent protocol** — `agents/base.Agent` (Phase 6): `run(task, ctx) ->
+  AgentResult`. **`AgentResult`** (`schema/artifacts`) `{ agent, ok, output: Any
+  (typed per role), events: list[TelemetryEvent], latency_ms, tokens_used?,
+  mode ∈ {deterministic, llm} }`. The loop imports only `Agent`, `AgentResult`,
+  `make_agent`, and the output models.
+- **Telemetry** — `schema/artifacts.TelemetryEvent` `{ ts, run_id, round_id?,
+  agent, kind, payload: dict }`, written append-only by `telemetry.TelemetryBus`
+  to `artifacts/runs/<run_id>.events.jsonl`.
+- **Service** — `service/contracts.py` (Phase 9): `POST /score`
+  `{ record: dict } -> { risk_score: int 0..100, band, threshold, reason_codes[],
+  model_version, latency_ms }`; `GET /healthz`; `GET /model -> ModelCard`.
+- **Agentic security report** — `schema/artifacts.AgenticSecurityReport` (Phase 12)
+  `{ run_id, target_agent, tool ∈ {pyrit,garak,both}, probes_run, findings:
+  list[Finding], attack_success_rate ∈ [0,1], severity_max, passed }`.
+  `Finding = { probe, category ∈ {X4,X5,jailbreak,leak,tool_misuse}, prompt_ref,
+  detector_score, severity, mitigation }`.

@@ -1,0 +1,6 @@
+# Demo profile — settings for the canonical recorded closed-loop run
+# (`chakra loop run --profile demo`). Kept stable so the metrics log in the
+# submission report is reproducible.
+
+seed: 20260829
+log_level: INFO

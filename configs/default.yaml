@@ -1,0 +1,17 @@
+# chakravyuh base configuration.
+#
+# Resolution order (lowest to highest precedence):
+#   1. this file
+#   2. configs/<profile>.yaml   (chakra ... --profile <name>)
+#   3. CHAKRA_* environment variables
+#
+# Phase-scoped config (datasets.yaml, model.yaml, loop.yaml, features.yaml,
+# seeds/genome_seed.yaml) is added by the phase that first needs it.
+
+seed: 42
+log_level: INFO
+fpr_budget: 0.01
+
+data_dir: data
+artifacts_dir: artifacts
+configs_dir: configs

@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Project data & artifacts (never committed — see data/fixtures/ for the exception)
+/data/raw/
+/data/interim/
+/data/processed/
+/data/synthetic/
+/data/external/
+/artifacts/
+
+# Keep committed fixtures and directory placeholders
+!/data/fixtures/
+!**/.gitkeep
+
+# Kaggle credentials
+kaggle.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
