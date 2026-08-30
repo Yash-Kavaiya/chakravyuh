@@ -22,7 +22,7 @@ boosted model served from ONNX at sub-100ms.
 
 ## Status
 
-Phases 0–10 complete. Phase 10 is the **React** Chakra Console (not Streamlit). Earlier phases landed project tooling, the `schema/` contract package,
+Phases 0–12 and 14 complete (Phase 13 stretch skipped). Phase 10 is the **React** Chakra Console (not Streamlit). Earlier phases landed project tooling, the `schema/` contract package,
 config/telemetry/logging, the `chakra` CLI, and the data foundation — per-source
 loaders (`ieee_cis`, `ulb`, `paysim`) onto the canonical schema, `unify()` with a
 label-leakage guard, temporal split + fixed-FPR threshold helpers, and
@@ -34,7 +34,7 @@ label-leakage guard, temporal split + fixed-FPR threshold helpers, and
 
 ```bash
 uv sync                       # create .venv, install core + dev deps
-uv run chakra --help          # the CLI (commands are stubbed per phase)
+uv run chakra --help          # console, serve, loop, airt, …
 make verify                   # ruff + mypy + fast tests
 ```
 
@@ -52,8 +52,7 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.11+.
 
 `pre-commit install` wires the same gate to `git commit`.
 
-Optional dependency extras are installed per phase: `ml` (detect / generate /
-fidelity), `gpu` (tabular diffusion), `airt` (agentic red-team — PyRIT + garak).
+Optional extras: `airt` (PyRIT + garak), `llm` (google-adk + google-genai; cassette fallback is default).
 
 ## Data & docs
 
@@ -77,6 +76,25 @@ npm run build
 
 From the repo root, `uv run chakra console` starts the same Vite server (default replay fixture).
 Pass `--run path/to/run.json` to replay another completed run. Live-tail is not wired.
+
+
+
+## Scorer
+
+```bash
+uv run chakra serve --host 127.0.0.1 --port 8080   # FastAPI POST /score (ONNX, no LLM)
+uv run chakra bench --n 1000                       # p50 / p99; fails if p99 >= 100ms
+```
+
+## Docker
+
+```bash
+docker compose up --build
+```
+
+Scorer on http://127.0.0.1:8080 (`POST /score`, `GET /healthz`). Console static build on http://127.0.0.1:4173. Mount `./artifacts` so the scorer can load a trained ONNX model (`artifacts/models/<version>/model.onnx`).
+
+Submission pack: [docs/submission/](docs/submission/).
 
 ## License
 
