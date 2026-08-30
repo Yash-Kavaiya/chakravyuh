@@ -153,6 +153,35 @@ export const VIZ_COLORWAY = [
   TOKENS.viz6,
 ] as const;
 
+/** style.md §2.7 — optional light surfaces/text. Risk ramp stays warm. */
+export const LIGHT_TOKENS = {
+  surface0: "#FFFFFF",
+  surface1: "#F7F8FA",
+  surface2: "#EDEFF3",
+  surface3: "#E1E4EA",
+  border: "#E1E4EA",
+  borderStrong: "#C5CAD3",
+  textHi: "#10131A",
+  textMid: "#4A5262",
+  textLo: "#7C8598",
+  textInv: "#10131A",
+  accentSoft: "#DCE8FA",
+} as const;
+
+export const LIGHT_CSS_VARIABLES: string = `[data-theme="light"] {
+  --surface-0: ${LIGHT_TOKENS.surface0};
+  --surface-1: ${LIGHT_TOKENS.surface1};
+  --surface-2: ${LIGHT_TOKENS.surface2};
+  --surface-3: ${LIGHT_TOKENS.surface3};
+  --border: ${LIGHT_TOKENS.border};
+  --border-strong: ${LIGHT_TOKENS.borderStrong};
+  --text-hi: ${LIGHT_TOKENS.textHi};
+  --text-mid: ${LIGHT_TOKENS.textMid};
+  --text-lo: ${LIGHT_TOKENS.textLo};
+  --text-inv: ${LIGHT_TOKENS.textInv};
+  --accent-soft: ${LIGHT_TOKENS.accentSoft};
+}`;
+
 export const CSS_VARIABLES: string = `:root {
   --mc-red: ${TOKENS.mcRed};
   --mc-orange: ${TOKENS.mcOrange};
@@ -210,7 +239,9 @@ export const CSS_VARIABLES: string = `:root {
   --dur-fast: ${TOKENS.durFast};
   --dur-base: ${TOKENS.durBase};
   --dur-slow: ${TOKENS.durSlow};
-}`;
+}
+
+${LIGHT_CSS_VARIABLES}`;
 
 const STYLE_TAG_ID = "chakra-tokens";
 

@@ -57,7 +57,8 @@ a { color: var(--accent); text-decoration: none; }
 }
 .nav-link.is-active { color: var(--text-hi); background: var(--accent-soft); }
 .nav-link:hover { background: var(--surface-2); }
-.chrome-meta { text-align: right; }
+.chrome-meta { text-align: right; display: flex; align-items: center; gap: var(--s-3); }
+.theme-toggle { height: 32px; padding: 0 10px; font-size: var(--t-xs-size); letter-spacing: 0.06em; text-transform: uppercase; }
 .legend {
   display: flex; gap: var(--s-4); padding: 8px var(--s-6);
   border-bottom: 1px solid var(--border);

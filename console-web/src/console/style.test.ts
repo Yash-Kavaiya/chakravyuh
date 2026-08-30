@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CSS_VARIABLES, injectStyle, riskBand, TOKENS } from "./style";
+import { CSS_VARIABLES, injectStyle, LIGHT_CSS_VARIABLES, riskBand, TOKENS } from "./style";
 
 const STOPS: [number, ReturnType<typeof riskBand>][] = [
   [0, "CLEARED"],
@@ -50,5 +50,22 @@ describe("tokens", () => {
     injectStyle(document);
     const tag = document.getElementById("chakra-tokens");
     expect(tag?.textContent).toContain("--accent:");
+  });
+});
+
+describe("light theme tokens", () => {
+  it("includes style.md §2.7 surfaces and text", () => {
+    expect(LIGHT_CSS_VARIABLES).toContain("--surface-0: #FFFFFF");
+    expect(LIGHT_CSS_VARIABLES).toContain("--text-hi: #10131A");
+    expect(LIGHT_CSS_VARIABLES).toContain("--surface-1: #F7F8FA");
+    expect(LIGHT_CSS_VARIABLES).toContain("--text-mid: #4A5262");
+    expect(LIGHT_CSS_VARIABLES).toContain("--text-lo: #7C8598");
+    expect(LIGHT_CSS_VARIABLES).toContain("--border: #E1E4EA");
+    expect(CSS_VARIABLES).toContain(LIGHT_CSS_VARIABLES);
+  });
+
+  it("does not recolor the risk ramp — warm still means risk", () => {
+    expect(LIGHT_CSS_VARIABLES).not.toContain("--risk-100:");
+    expect(LIGHT_CSS_VARIABLES).not.toContain("--mc-red:");
   });
 });
