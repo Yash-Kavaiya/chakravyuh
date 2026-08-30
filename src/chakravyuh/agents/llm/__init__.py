@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from typing import Any
+from typing import Any, cast
 
 from chakravyuh.agents.base import Agent, AgentContext
 from chakravyuh.agents.deterministic import DETERMINISTIC_AGENTS
@@ -35,7 +35,7 @@ def _timeouts(name: str, config: dict[str, Any] | None) -> tuple[float, int]:
 
 def _backend(name: str, config: dict[str, Any] | None) -> Agent:
     if os.environ.get("CHAKRA_LLM_KILL_SWITCH") == "1":
-        return RaisingStub(name)  # type: ignore[return-value]
+        return cast(Agent, RaisingStub(name))
     try:
         from chakravyuh.agents.llm.evasion_agent import EvasionLLM
         from chakravyuh.agents.llm.scenario_architect import ScenarioArchitectLLM
@@ -46,9 +46,9 @@ def _backend(name: str, config: dict[str, Any] | None) -> Agent:
             "scenario_architect": ScenarioArchitectLLM,
             "evasion_agent": EvasionLLM,
         }
-        return builders[name](config=config)
+        return cast(Agent, builders[name](config=config))
     except Exception:
-        return RaisingStub(name)  # type: ignore[return-value]
+        return cast(Agent, RaisingStub(name))
 
 
 def make_llm_agent(name: str, *, config: dict[str, Any] | None = None) -> Agent:

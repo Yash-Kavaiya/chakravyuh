@@ -45,6 +45,10 @@ airt = [
     "pyrit>=0.8",
     "garak>=0.10",
 ]
+llm = [
+    "google-adk>=1.0",
+    "google-genai>=1.0",
+]
 
 [project.scripts]
 chakra = "chakravyuh.cli:app"
@@ -115,6 +119,10 @@ module = [
     "onnxmltools.*",
     "skl2onnx.*",
     "onnxruntime.*",
+    "google.adk.*",
+    "google.genai.*",
+    "pyrit.*",
+    "garak.*",
 ]
 ignore_missing_imports = true
 

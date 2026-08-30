@@ -1,0 +1,31 @@
+[
+  {
+    "vector_id": "I2-DEVICE-FARM",
+    "name": "Autopay mandate abuse from a device farm",
+    "taxonomy_ref": "A2.I2b",
+    "rail": "UPI",
+    "channel": "MANDATE",
+    "amplifier": "X2",
+    "novelty": 0.7,
+    "plausibility": 0.65,
+    "impact": 0.55,
+    "speculative": true,
+    "signature": {
+      "mandate_id": {
+        "field": "mandate_id",
+        "direction": "structural",
+        "magnitude": "bulk-created",
+        "note": "many mandates from one device"
+      },
+      "txn_velocity_24h": {
+        "field": "txn_velocity_24h",
+        "direction": "increase",
+        "magnitude": 4.0,
+        "note": "clustered mandate execution"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.03
+    }
+  }
+]
