@@ -108,8 +108,12 @@ def load_settings(
     environ = os.environ if env is None else env
     cfg_dir = configs_dir
     if cfg_dir is None:
+        candidates = []
         env_cfg = environ.get("CHAKRA_CONFIGS_DIR")
-        cfg_dir = Path(env_cfg) if env_cfg else (PROJECT_ROOT / "configs")
+        if env_cfg:
+            candidates.append(Path(env_cfg))
+        candidates.extend((Path("/app/configs"), Path.cwd() / "configs", PROJECT_ROOT / "configs"))
+        cfg_dir = next((c for c in candidates if (c / "default.yaml").is_file()), candidates[-1])
     data = _read_yaml(cfg_dir / "default.yaml")
     if profile is not None:
         data = _deep_merge(data, _read_yaml(cfg_dir / f"{profile}.yaml"))

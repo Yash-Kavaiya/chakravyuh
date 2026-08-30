@@ -25,6 +25,7 @@ COPY --from=wheels /build/dist/*.whl /tmp/
 RUN pip install --no-cache-dir /tmp/*.whl && rm /tmp/*.whl
 COPY --from=console /src/console-web/dist /app/console-web/dist
 COPY configs ./configs
+COPY configs /usr/local/lib/python3.12/configs
 COPY deploy/fixture-model /app/artifacts/models/fixture
 EXPOSE 8080
 CMD ["chakra", "serve", "--host", "0.0.0.0", "--port", "8080"]
