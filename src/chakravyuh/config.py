@@ -105,9 +105,13 @@ def load_settings(
         ``os.environ``. Pass ``{}`` in tests to ignore the ambient environment.
     """
 
-    cfg_dir = configs_dir or (PROJECT_ROOT / "configs")
+    environ = os.environ if env is None else env
+    cfg_dir = configs_dir
+    if cfg_dir is None:
+        env_cfg = environ.get("CHAKRA_CONFIGS_DIR")
+        cfg_dir = Path(env_cfg) if env_cfg else (PROJECT_ROOT / "configs")
     data = _read_yaml(cfg_dir / "default.yaml")
     if profile is not None:
         data = _deep_merge(data, _read_yaml(cfg_dir / f"{profile}.yaml"))
-    data = _deep_merge(data, _env_overrides(os.environ if env is None else env))
+    data = _deep_merge(data, _env_overrides(environ))
     return Settings.model_validate(data)

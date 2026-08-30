@@ -20,7 +20,7 @@ EXPOSE 8080
 
 FROM python:3.12-slim AS runtime
 WORKDIR /app
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 CHAKRA_ARTIFACTS_DIR=/app/artifacts
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 CHAKRA_ARTIFACTS_DIR=/app/artifacts CHAKRA_CONFIGS_DIR=/app/configs
 COPY --from=wheels /build/dist/*.whl /tmp/
 RUN pip install --no-cache-dir /tmp/*.whl && rm /tmp/*.whl
 COPY --from=console /src/console-web/dist /app/console-web/dist
