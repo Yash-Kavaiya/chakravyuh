@@ -427,9 +427,17 @@ def serve(
 
 
 @app.command()
-def console() -> None:
-    """Start the Streamlit ops console."""
-    _todo("Phase 10: Streamlit ops console")
+def console(
+    run: Path | None = typer.Option(
+        None, "--run", help="Combined run.json for replay (default: checked-in fixture)."
+    ),
+    port: int = typer.Option(5173, help="Vite port."),
+    preview: bool = typer.Option(False, "--preview", help="Serve the production build."),
+) -> None:
+    """Start the Chakra Console React ops UI (not Streamlit)."""
+    from chakravyuh.console.launch import launch_console
+
+    raise typer.Exit(launch_console(run=run, port=port, preview=preview))
 
 
 @app.command()

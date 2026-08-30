@@ -1,0 +1,862 @@
+[
+  {
+    "txn_id": "txn_a3f801",
+    "timestamp": "2026-02-01T14:32:07Z",
+    "rail": "UPI",
+    "channel": "COLLECT",
+    "amount": 48500,
+    "payer_vpa_hash": "a3f8e1c2d5",
+    "payee_vpa_hash": "b7d4f9a012",
+    "attack_class": "I1",
+    "risk_score": 94,
+    "band": "BLOCKED",
+    "flagged": true,
+    "reason_codes": [
+      {
+        "feature_label": "Beneficiary received from 47 distinct accounts in 24h",
+        "contribution": 0.41,
+        "value_text": "47"
+      },
+      {
+        "feature_label": "Payer has not paid this beneficiary before",
+        "contribution": 0.22,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "Beneficiary account age 3 days",
+        "contribution": 0.18,
+        "value_text": "3"
+      },
+      {
+        "feature_label": "Transaction amount \u20b948,500",
+        "contribution": 0.11,
+        "value_text": "48500"
+      },
+      {
+        "feature_label": "Payer made 6 transactions in the past hour",
+        "contribution": -0.04,
+        "value_text": "6"
+      }
+    ],
+    "latency_ms": 3.8,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_c91b22",
+    "timestamp": "2026-02-01T14:32:11Z",
+    "rail": "IMPS",
+    "channel": "INTENT",
+    "amount": 182000,
+    "payer_vpa_hash": "c91b2201aa",
+    "payee_vpa_hash": "d0ee44bb11",
+    "attack_class": "I3",
+    "risk_score": 81,
+    "band": "HIGH",
+    "flagged": true,
+    "reason_codes": [
+      {
+        "feature_label": "Beneficiary received from 31 distinct accounts in 24h",
+        "contribution": 0.38,
+        "value_text": "31"
+      },
+      {
+        "feature_label": "Position in transfer chain (4)",
+        "contribution": 0.21,
+        "value_text": "4"
+      },
+      {
+        "feature_label": "Payer was dormant 54 days before this",
+        "contribution": 0.16,
+        "value_text": "54"
+      },
+      {
+        "feature_label": "Transaction amount \u20b91,82,000",
+        "contribution": 0.09,
+        "value_text": "182000"
+      },
+      {
+        "feature_label": "Hour of day (2)",
+        "contribution": -0.03,
+        "value_text": "2"
+      }
+    ],
+    "latency_ms": 4.2,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_g1probe",
+    "timestamp": "2026-02-01T14:32:14Z",
+    "rail": "CARD",
+    "channel": "CNP",
+    "amount": 17,
+    "payer_vpa_hash": "pan4f21aa00",
+    "payee_vpa_hash": "mcc_5411_x",
+    "attack_class": "G1",
+    "risk_score": 77,
+    "band": "HIGH",
+    "flagged": true,
+    "reason_codes": [
+      {
+        "feature_label": "Payer made 18 transactions in the past hour",
+        "contribution": 0.36,
+        "value_text": "18"
+      },
+      {
+        "feature_label": "Transaction amount \u20b99",
+        "contribution": 0.17,
+        "value_text": "9"
+      },
+      {
+        "feature_label": "Device fingerprint present",
+        "contribution": 0.06,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "3-D Secure flag",
+        "contribution": -0.09,
+        "value_text": "false"
+      },
+      {
+        "feature_label": "Geolocation present",
+        "contribution": 0.04,
+        "value_text": "true"
+      }
+    ],
+    "latency_ms": 2.9,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_rev01",
+    "timestamp": "2026-02-01T14:32:18Z",
+    "rail": "UPI",
+    "channel": "QR",
+    "amount": 2400,
+    "payer_vpa_hash": "e11aa90012",
+    "payee_vpa_hash": "qrswap9910",
+    "attack_class": "I5",
+    "risk_score": 51,
+    "band": "REVIEW",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Payer has not paid this beneficiary before",
+        "contribution": 0.16,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "Session behaviour score 0.42",
+        "contribution": 0.09,
+        "value_text": "0.42"
+      },
+      {
+        "feature_label": "Transaction amount \u20b96,400",
+        "contribution": 0.07,
+        "value_text": "6400"
+      },
+      {
+        "feature_label": "Payer made 4 transactions in the past hour",
+        "contribution": 0.04,
+        "value_text": "4"
+      },
+      {
+        "feature_label": "3-D Secure flag",
+        "contribution": -0.05,
+        "value_text": "false"
+      }
+    ],
+    "latency_ms": 3.1,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_cleared01",
+    "timestamp": "2026-02-01T14:32:21Z",
+    "rail": "UPI",
+    "channel": "INTENT",
+    "amount": 350,
+    "payer_vpa_hash": "a3f8e1c2d5",
+    "payee_vpa_hash": "coffee4411",
+    "attack_class": "NONE",
+    "risk_score": 8,
+    "band": "CLEARED",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Transaction amount \u20b9720",
+        "contribution": -0.11,
+        "value_text": "720"
+      },
+      {
+        "feature_label": "Beneficiary account age 210 days",
+        "contribution": -0.08,
+        "value_text": "210"
+      },
+      {
+        "feature_label": "Payer made 1 transactions in the past hour",
+        "contribution": -0.05,
+        "value_text": "1"
+      },
+      {
+        "feature_label": "Payer has not paid this beneficiary before",
+        "contribution": 0.02,
+        "value_text": "false"
+      },
+      {
+        "feature_label": "Hour of day (14)",
+        "contribution": 0.01,
+        "value_text": "14"
+      }
+    ],
+    "latency_ms": 1.4,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0012up",
+    "timestamp": "2026-02-01T14:32:12Z",
+    "rail": "UPI",
+    "channel": "INTENT",
+    "amount": 890,
+    "payer_vpa_hash": "payer12hash",
+    "payee_vpa_hash": "payee12hash",
+    "attack_class": "NONE",
+    "risk_score": 28,
+    "band": "LOW",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Payer made 3 transactions in the past 24h",
+        "contribution": 0.08,
+        "value_text": "3"
+      },
+      {
+        "feature_label": "Transaction amount \u20b9890",
+        "contribution": 0.05,
+        "value_text": "890"
+      },
+      {
+        "feature_label": "Device fingerprint present",
+        "contribution": -0.04,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "Hour of day (14)",
+        "contribution": 0.02,
+        "value_text": "14"
+      },
+      {
+        "feature_label": "Geolocation present",
+        "contribution": -0.01,
+        "value_text": "true"
+      }
+    ],
+    "latency_ms": 3.2,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0018ca",
+    "timestamp": "2026-02-01T14:32:18Z",
+    "rail": "CARD",
+    "channel": "POS",
+    "amount": 6400,
+    "payer_vpa_hash": "payer18hash",
+    "payee_vpa_hash": "payee18hash",
+    "attack_class": "G2",
+    "risk_score": 47,
+    "band": "REVIEW",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Payer has not paid this beneficiary before",
+        "contribution": 0.16,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "Session behaviour score 0.42",
+        "contribution": 0.09,
+        "value_text": "0.42"
+      },
+      {
+        "feature_label": "Transaction amount \u20b96,400",
+        "contribution": 0.07,
+        "value_text": "6400"
+      },
+      {
+        "feature_label": "Payer made 4 transactions in the past hour",
+        "contribution": 0.04,
+        "value_text": "4"
+      },
+      {
+        "feature_label": "3-D Secure flag",
+        "contribution": -0.05,
+        "value_text": "false"
+      }
+    ],
+    "latency_ms": 2.8,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0022im",
+    "timestamp": "2026-02-01T14:32:22Z",
+    "rail": "IMPS",
+    "channel": "INTENT",
+    "amount": 91000,
+    "payer_vpa_hash": "payer22hash",
+    "payee_vpa_hash": "payee22hash",
+    "attack_class": "I3",
+    "risk_score": 66,
+    "band": "ELEVATED",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Payer was dormant 40 days before this",
+        "contribution": 0.21,
+        "value_text": "40"
+      },
+      {
+        "feature_label": "Beneficiary received from 12 distinct accounts in 24h",
+        "contribution": 0.18,
+        "value_text": "12"
+      },
+      {
+        "feature_label": "Transaction amount \u20b991,000",
+        "contribution": 0.11,
+        "value_text": "91000"
+      },
+      {
+        "feature_label": "Position in transfer chain (2)",
+        "contribution": 0.07,
+        "value_text": "2"
+      },
+      {
+        "feature_label": "Hour of day (3)",
+        "contribution": -0.02,
+        "value_text": "3"
+      }
+    ],
+    "latency_ms": 1.6,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0025up",
+    "timestamp": "2026-02-01T14:32:25Z",
+    "rail": "UPI",
+    "channel": "COLLECT",
+    "amount": 12500,
+    "payer_vpa_hash": "payer25hash",
+    "payee_vpa_hash": "payee25hash",
+    "attack_class": "I1",
+    "risk_score": 44,
+    "band": "REVIEW",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Payer has not paid this beneficiary before",
+        "contribution": 0.16,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "Session behaviour score 0.42",
+        "contribution": 0.09,
+        "value_text": "0.42"
+      },
+      {
+        "feature_label": "Transaction amount \u20b96,400",
+        "contribution": 0.07,
+        "value_text": "6400"
+      },
+      {
+        "feature_label": "Payer made 4 transactions in the past hour",
+        "contribution": 0.04,
+        "value_text": "4"
+      },
+      {
+        "feature_label": "3-D Secure flag",
+        "contribution": -0.05,
+        "value_text": "false"
+      }
+    ],
+    "latency_ms": 2.8,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0029ca",
+    "timestamp": "2026-02-01T14:32:29Z",
+    "rail": "CARD",
+    "channel": "CNP",
+    "amount": 9,
+    "payer_vpa_hash": "payer29hash",
+    "payee_vpa_hash": "payee29hash",
+    "attack_class": "G1",
+    "risk_score": 86,
+    "band": "HIGH",
+    "flagged": true,
+    "reason_codes": [
+      {
+        "feature_label": "Payer made 18 transactions in the past hour",
+        "contribution": 0.36,
+        "value_text": "18"
+      },
+      {
+        "feature_label": "Transaction amount \u20b99",
+        "contribution": 0.17,
+        "value_text": "9"
+      },
+      {
+        "feature_label": "Device fingerprint present",
+        "contribution": 0.06,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "3-D Secure flag",
+        "contribution": -0.09,
+        "value_text": "false"
+      },
+      {
+        "feature_label": "Geolocation present",
+        "contribution": 0.04,
+        "value_text": "true"
+      }
+    ],
+    "latency_ms": 1.6,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0033ae",
+    "timestamp": "2026-02-01T14:32:33Z",
+    "rail": "AEPS",
+    "channel": "POS",
+    "amount": 9800,
+    "payer_vpa_hash": "payer33hash",
+    "payee_vpa_hash": "payee33hash",
+    "attack_class": "I4",
+    "risk_score": 61,
+    "band": "ELEVATED",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Payer was dormant 40 days before this",
+        "contribution": 0.21,
+        "value_text": "40"
+      },
+      {
+        "feature_label": "Beneficiary received from 12 distinct accounts in 24h",
+        "contribution": 0.18,
+        "value_text": "12"
+      },
+      {
+        "feature_label": "Transaction amount \u20b991,000",
+        "contribution": 0.11,
+        "value_text": "91000"
+      },
+      {
+        "feature_label": "Position in transfer chain (2)",
+        "contribution": 0.07,
+        "value_text": "2"
+      },
+      {
+        "feature_label": "Hour of day (3)",
+        "contribution": -0.02,
+        "value_text": "3"
+      }
+    ],
+    "latency_ms": 3.2,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0036up",
+    "timestamp": "2026-02-01T14:32:36Z",
+    "rail": "UPI",
+    "channel": "MANDATE",
+    "amount": 15000,
+    "payer_vpa_hash": "payer36hash",
+    "payee_vpa_hash": "payee36hash",
+    "attack_class": "I2",
+    "risk_score": 33,
+    "band": "LOW",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Payer made 3 transactions in the past 24h",
+        "contribution": 0.08,
+        "value_text": "3"
+      },
+      {
+        "feature_label": "Transaction amount \u20b9890",
+        "contribution": 0.05,
+        "value_text": "890"
+      },
+      {
+        "feature_label": "Device fingerprint present",
+        "contribution": -0.04,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "Hour of day (14)",
+        "contribution": 0.02,
+        "value_text": "14"
+      },
+      {
+        "feature_label": "Geolocation present",
+        "contribution": -0.01,
+        "value_text": "true"
+      }
+    ],
+    "latency_ms": 1.6,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0040rt",
+    "timestamp": "2026-02-01T14:32:40Z",
+    "rail": "RTGS",
+    "channel": "INTENT",
+    "amount": 250000,
+    "payer_vpa_hash": "payer40hash",
+    "payee_vpa_hash": "payee40hash",
+    "attack_class": "I6",
+    "risk_score": 96,
+    "band": "BLOCKED",
+    "flagged": true,
+    "reason_codes": [
+      {
+        "feature_label": "Transaction amount \u20b92,50,000",
+        "contribution": 0.33,
+        "value_text": "250000"
+      },
+      {
+        "feature_label": "Payer has not paid this beneficiary before",
+        "contribution": 0.24,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "Payer made 8 transactions in the past 24h",
+        "contribution": 0.14,
+        "value_text": "8"
+      },
+      {
+        "feature_label": "Beneficiary account age 2 days",
+        "contribution": 0.12,
+        "value_text": "2"
+      },
+      {
+        "feature_label": "Hour of day (14)",
+        "contribution": 0.03,
+        "value_text": "14"
+      }
+    ],
+    "latency_ms": 3.2,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0044ne",
+    "timestamp": "2026-02-01T14:32:44Z",
+    "rail": "NEFT",
+    "channel": "INTENT",
+    "amount": 42000,
+    "payer_vpa_hash": "payer44hash",
+    "payee_vpa_hash": "payee44hash",
+    "attack_class": "I3",
+    "risk_score": 79,
+    "band": "HIGH",
+    "flagged": true,
+    "reason_codes": [
+      {
+        "feature_label": "Payer made 18 transactions in the past hour",
+        "contribution": 0.36,
+        "value_text": "18"
+      },
+      {
+        "feature_label": "Transaction amount \u20b99",
+        "contribution": 0.17,
+        "value_text": "9"
+      },
+      {
+        "feature_label": "Device fingerprint present",
+        "contribution": 0.06,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "3-D Secure flag",
+        "contribution": -0.09,
+        "value_text": "false"
+      },
+      {
+        "feature_label": "Geolocation present",
+        "contribution": 0.04,
+        "value_text": "true"
+      }
+    ],
+    "latency_ms": 2.0,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0048up",
+    "timestamp": "2026-02-01T14:32:48Z",
+    "rail": "UPI",
+    "channel": "INTENT",
+    "amount": 720,
+    "payer_vpa_hash": "payer48hash",
+    "payee_vpa_hash": "payee48hash",
+    "attack_class": "NONE",
+    "risk_score": 11,
+    "band": "CLEARED",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Transaction amount \u20b9720",
+        "contribution": -0.11,
+        "value_text": "720"
+      },
+      {
+        "feature_label": "Beneficiary account age 210 days",
+        "contribution": -0.08,
+        "value_text": "210"
+      },
+      {
+        "feature_label": "Payer made 1 transactions in the past hour",
+        "contribution": -0.05,
+        "value_text": "1"
+      },
+      {
+        "feature_label": "Payer has not paid this beneficiary before",
+        "contribution": 0.02,
+        "value_text": "false"
+      },
+      {
+        "feature_label": "Hour of day (14)",
+        "contribution": 0.01,
+        "value_text": "14"
+      }
+    ],
+    "latency_ms": 3.6,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0051ca",
+    "timestamp": "2026-02-01T14:32:51Z",
+    "rail": "CARD",
+    "channel": "CNP",
+    "amount": 2100,
+    "payer_vpa_hash": "payer51hash",
+    "payee_vpa_hash": "payee51hash",
+    "attack_class": "G3",
+    "risk_score": 55,
+    "band": "REVIEW",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Payer has not paid this beneficiary before",
+        "contribution": 0.16,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "Session behaviour score 0.42",
+        "contribution": 0.09,
+        "value_text": "0.42"
+      },
+      {
+        "feature_label": "Transaction amount \u20b96,400",
+        "contribution": 0.07,
+        "value_text": "6400"
+      },
+      {
+        "feature_label": "Payer made 4 transactions in the past hour",
+        "contribution": 0.04,
+        "value_text": "4"
+      },
+      {
+        "feature_label": "3-D Secure flag",
+        "contribution": -0.05,
+        "value_text": "false"
+      }
+    ],
+    "latency_ms": 2.0,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0055up",
+    "timestamp": "2026-02-01T14:32:55Z",
+    "rail": "UPI",
+    "channel": "QR",
+    "amount": 199,
+    "payer_vpa_hash": "payer55hash",
+    "payee_vpa_hash": "payee55hash",
+    "attack_class": "NONE",
+    "risk_score": 4,
+    "band": "CLEARED",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Transaction amount \u20b9720",
+        "contribution": -0.11,
+        "value_text": "720"
+      },
+      {
+        "feature_label": "Beneficiary account age 210 days",
+        "contribution": -0.08,
+        "value_text": "210"
+      },
+      {
+        "feature_label": "Payer made 1 transactions in the past hour",
+        "contribution": -0.05,
+        "value_text": "1"
+      },
+      {
+        "feature_label": "Payer has not paid this beneficiary before",
+        "contribution": 0.02,
+        "value_text": "false"
+      },
+      {
+        "feature_label": "Hour of day (14)",
+        "contribution": 0.01,
+        "value_text": "14"
+      }
+    ],
+    "latency_ms": 3.6,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0059im",
+    "timestamp": "2026-02-01T14:32:59Z",
+    "rail": "IMPS",
+    "channel": "INTENT",
+    "amount": 5600,
+    "payer_vpa_hash": "payer59hash",
+    "payee_vpa_hash": "payee59hash",
+    "attack_class": "NONE",
+    "risk_score": 22,
+    "band": "LOW",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Payer made 3 transactions in the past 24h",
+        "contribution": 0.08,
+        "value_text": "3"
+      },
+      {
+        "feature_label": "Transaction amount \u20b9890",
+        "contribution": 0.05,
+        "value_text": "890"
+      },
+      {
+        "feature_label": "Device fingerprint present",
+        "contribution": -0.04,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "Hour of day (14)",
+        "contribution": 0.02,
+        "value_text": "14"
+      },
+      {
+        "feature_label": "Geolocation present",
+        "contribution": -0.01,
+        "value_text": "true"
+      }
+    ],
+    "latency_ms": 2.4,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0063up",
+    "timestamp": "2026-02-01T14:32:63Z",
+    "rail": "UPI",
+    "channel": "COLLECT",
+    "amount": 33000,
+    "payer_vpa_hash": "payer63hash",
+    "payee_vpa_hash": "payee63hash",
+    "attack_class": "I1",
+    "risk_score": 71,
+    "band": "ELEVATED",
+    "flagged": false,
+    "reason_codes": [
+      {
+        "feature_label": "Payer was dormant 40 days before this",
+        "contribution": 0.21,
+        "value_text": "40"
+      },
+      {
+        "feature_label": "Beneficiary received from 12 distinct accounts in 24h",
+        "contribution": 0.18,
+        "value_text": "12"
+      },
+      {
+        "feature_label": "Transaction amount \u20b991,000",
+        "contribution": 0.11,
+        "value_text": "91000"
+      },
+      {
+        "feature_label": "Position in transfer chain (2)",
+        "contribution": 0.07,
+        "value_text": "2"
+      },
+      {
+        "feature_label": "Hour of day (3)",
+        "contribution": -0.02,
+        "value_text": "3"
+      }
+    ],
+    "latency_ms": 1.2,
+    "round_id": 2,
+    "model_version": "det_r002"
+  },
+  {
+    "txn_id": "txn_0067ca",
+    "timestamp": "2026-02-01T14:32:67Z",
+    "rail": "CARD",
+    "channel": "CNP",
+    "amount": 45,
+    "payer_vpa_hash": "payer67hash",
+    "payee_vpa_hash": "payee67hash",
+    "attack_class": "G1",
+    "risk_score": 82,
+    "band": "HIGH",
+    "flagged": true,
+    "reason_codes": [
+      {
+        "feature_label": "Payer made 18 transactions in the past hour",
+        "contribution": 0.36,
+        "value_text": "18"
+      },
+      {
+        "feature_label": "Transaction amount \u20b99",
+        "contribution": 0.17,
+        "value_text": "9"
+      },
+      {
+        "feature_label": "Device fingerprint present",
+        "contribution": 0.06,
+        "value_text": "true"
+      },
+      {
+        "feature_label": "3-D Secure flag",
+        "contribution": -0.09,
+        "value_text": "false"
+      },
+      {
+        "feature_label": "Geolocation present",
+        "contribution": 0.04,
+        "value_text": "true"
+      }
+    ],
+    "latency_ms": 2.8,
+    "round_id": 2,
+    "model_version": "det_r002"
+  }
+]

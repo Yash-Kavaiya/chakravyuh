@@ -1,0 +1,22 @@
+{
+  "run_id": "demo-loop",
+  "git_sha": "phase10dev",
+  "config_hash": "fixture-console",
+  "seed": 42,
+  "n_rounds": 3,
+  "dataset_rows": 140,
+  "agent_modes": {
+    "scout": "deterministic",
+    "grounder": "deterministic",
+    "critic": "deterministic",
+    "scenario_architect": "deterministic",
+    "synthesist": "deterministic",
+    "fidelity_auditor": "deterministic",
+    "feature_smith": "deterministic",
+    "trainer": "deterministic",
+    "policy_explain": "deterministic",
+    "evasion_agent": "deterministic",
+    "referee": "deterministic"
+  },
+  "created_at": "2026-02-01T09:00:00Z"
+}

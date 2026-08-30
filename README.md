@@ -22,7 +22,7 @@ boosted model served from ONNX at sub-100ms.
 
 ## Status
 
-Phases 0–1 complete: project tooling, the `schema/` contract package,
+Phases 0–10 complete. Phase 10 is the **React** Chakra Console (not Streamlit). Earlier phases landed project tooling, the `schema/` contract package,
 config/telemetry/logging, the `chakra` CLI, and the data foundation — per-source
 loaders (`ieee_cis`, `ulb`, `paysim`) onto the canonical schema, `unify()` with a
 label-leakage guard, temporal split + fixed-FPR threshold helpers, and
@@ -61,6 +61,22 @@ The design docs live in [docs/](docs/): `PRD.md` (threat taxonomy + architecture
 `BRD.md` (agent roster + build plan), `style.md` (the console design system).
 Base datasets are pulled from Kaggle into `data/` (gitignored); the committed
 `data/fixtures/` slices keep every test offline.
+
+
+## Chakra Console (Phase 10)
+
+The ops console is a **React 19 + Vite** app in `console-web/` (not Streamlit).
+
+```bash
+cd console-web
+npm install
+npm run dev      # http://127.0.0.1:5173 — replays tests/fixtures/console/run.json
+npm test
+npm run build
+```
+
+From the repo root, `uv run chakra console` starts the same Vite server (default replay fixture).
+Pass `--run path/to/run.json` to replay another completed run. Live-tail is not wired.
 
 ## License
 

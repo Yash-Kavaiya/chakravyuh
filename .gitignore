@@ -43,3 +43,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# React console
+console-web/node_modules/
+console-web/dist/

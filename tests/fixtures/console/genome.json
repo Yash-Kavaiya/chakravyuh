@@ -1,0 +1,503 @@
+[
+  {
+    "vector_id": "I1",
+    "name": "UPI collect-request social engineering",
+    "taxonomy_ref": "A2.I1",
+    "rail": "UPI",
+    "channel": "COLLECT",
+    "amplifier": "X3",
+    "signature": {
+      "is_new_payee": {
+        "field": "is_new_payee",
+        "direction": "categorical",
+        "magnitude": "true",
+        "note": "freshly-seen VPA"
+      },
+      "payee_account_age_days": {
+        "field": "payee_account_age_days",
+        "direction": "decrease",
+        "magnitude": 0.1,
+        "note": "fresh mule"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.05
+    },
+    "status": "DEFENDED",
+    "current_recall": 0.88,
+    "recall_history": [
+      {
+        "round_id": 0,
+        "recall_at_fpr": 0.55,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 1,
+        "recall_at_fpr": 0.72,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 2,
+        "recall_at_fpr": 0.88,
+        "fpr": 0.01
+      }
+    ],
+    "novelty": 0.35,
+    "plausibility": 0.95,
+    "impact": 0.7,
+    "rank": 0.62,
+    "target": "RAIL"
+  },
+  {
+    "vector_id": "I2",
+    "name": "UPI Autopay / e-mandate abuse",
+    "taxonomy_ref": "A2.I2",
+    "rail": "UPI",
+    "channel": "MANDATE",
+    "amplifier": "X2",
+    "signature": {
+      "amount": {
+        "field": "amount",
+        "direction": "increase",
+        "magnitude": 2.5,
+        "note": "mandate cap above norm"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.03
+    },
+    "status": "SIMULATED",
+    "current_recall": 0.41,
+    "recall_history": [
+      {
+        "round_id": 1,
+        "recall_at_fpr": 0.41,
+        "fpr": 0.01
+      }
+    ],
+    "novelty": 0.6,
+    "plausibility": 0.7,
+    "impact": 0.55,
+    "rank": 0.58,
+    "target": "RAIL"
+  },
+  {
+    "vector_id": "I3",
+    "name": "Mule account networks \u2014 many-to-one fan-in",
+    "taxonomy_ref": "A2.I3",
+    "rail": "IMPS",
+    "channel": "INTENT",
+    "amplifier": "X2",
+    "signature": {
+      "beneficiary_fanin_24h": {
+        "field": "beneficiary_fanin_24h",
+        "direction": "increase",
+        "magnitude": 8.0,
+        "note": "many payers one collector"
+      },
+      "hop_index": {
+        "field": "hop_index",
+        "direction": "increase",
+        "magnitude": 4.0,
+        "note": "layering chains"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.06,
+      "hop_count": 5
+    },
+    "status": "EVADING",
+    "current_recall": 0.81,
+    "recall_history": [
+      {
+        "round_id": 0,
+        "recall_at_fpr": 0.48,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 1,
+        "recall_at_fpr": 0.68,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 2,
+        "recall_at_fpr": 0.81,
+        "fpr": 0.01
+      }
+    ],
+    "novelty": 0.45,
+    "plausibility": 0.9,
+    "impact": 0.85,
+    "rank": 0.79,
+    "target": "RAIL"
+  },
+  {
+    "vector_id": "I3-FANOUT",
+    "name": "Mule layering \u2014 one-to-many fan-out",
+    "taxonomy_ref": "A2.I3b",
+    "rail": "NEFT",
+    "channel": "INTENT",
+    "amplifier": "X2",
+    "signature": {
+      "hop_index": {
+        "field": "hop_index",
+        "direction": "increase",
+        "magnitude": 5.0,
+        "note": "multi-hop redistribution"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.05,
+      "hop_count": 6
+    },
+    "status": "DEFENDED",
+    "current_recall": 0.77,
+    "recall_history": [
+      {
+        "round_id": 0,
+        "recall_at_fpr": 0.5,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 1,
+        "recall_at_fpr": 0.66,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 2,
+        "recall_at_fpr": 0.77,
+        "fpr": 0.01
+      }
+    ],
+    "novelty": 0.5,
+    "plausibility": 0.85,
+    "impact": 0.8,
+    "rank": 0.71,
+    "target": "RAIL"
+  },
+  {
+    "vector_id": "I4",
+    "name": "AePS biometric-clone withdrawal",
+    "taxonomy_ref": "A2.I4",
+    "rail": "AEPS",
+    "channel": "POS",
+    "signature": {
+      "auth_type": {
+        "field": "auth_type",
+        "direction": "categorical",
+        "magnitude": "BIOMETRIC",
+        "note": "biometric-only cash-out"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.04
+    },
+    "status": "SEEDED",
+    "novelty": 0.3,
+    "plausibility": 0.75,
+    "impact": 0.65,
+    "rank": 0.52,
+    "amplifier": null,
+    "target": "RAIL",
+    "current_recall": null,
+    "recall_history": []
+  },
+  {
+    "vector_id": "I5",
+    "name": "UPI QR-code manipulation",
+    "taxonomy_ref": "A2.I5",
+    "rail": "UPI",
+    "channel": "QR",
+    "signature": {
+      "is_new_payee": {
+        "field": "is_new_payee",
+        "direction": "categorical",
+        "magnitude": "true",
+        "note": "never paid this VPA"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.03
+    },
+    "status": "SIMULATED",
+    "current_recall": 0.36,
+    "recall_history": [
+      {
+        "round_id": 2,
+        "recall_at_fpr": 0.36,
+        "fpr": 0.01
+      }
+    ],
+    "novelty": 0.35,
+    "plausibility": 0.8,
+    "impact": 0.45,
+    "rank": 0.48,
+    "amplifier": null,
+    "target": "RAIL"
+  },
+  {
+    "vector_id": "I6",
+    "name": "Digital arrest & investment / task scams",
+    "taxonomy_ref": "A2.I6",
+    "rail": "RTGS",
+    "channel": "INTENT",
+    "amplifier": "X1",
+    "signature": {
+      "amount": {
+        "field": "amount",
+        "direction": "increase",
+        "magnitude": 5.0,
+        "note": "out-of-pattern high-value transfer"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.02,
+      "persona": "elderly"
+    },
+    "status": "DEFENDED",
+    "current_recall": 0.7,
+    "recall_history": [
+      {
+        "round_id": 1,
+        "recall_at_fpr": 0.52,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 2,
+        "recall_at_fpr": 0.7,
+        "fpr": 0.01
+      }
+    ],
+    "novelty": 0.55,
+    "plausibility": 0.9,
+    "impact": 0.9,
+    "rank": 0.74,
+    "target": "RAIL"
+  },
+  {
+    "vector_id": "I7",
+    "name": "Video-KYC (V-CIP) deepfake bypass",
+    "taxonomy_ref": "A2.I7",
+    "rail": "UPI",
+    "channel": "INTENT",
+    "amplifier": "X1",
+    "signature": {
+      "session_behavior_score": {
+        "field": "session_behavior_score",
+        "direction": "decrease",
+        "magnitude": 0.3,
+        "note": "liveness anomalies"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.03
+    },
+    "status": "SEEDED",
+    "novelty": 0.8,
+    "plausibility": 0.75,
+    "impact": 0.7,
+    "rank": 0.69,
+    "target": "RAIL",
+    "current_recall": null,
+    "recall_history": []
+  },
+  {
+    "vector_id": "G1",
+    "name": "Card testing / BIN enumeration",
+    "taxonomy_ref": "A3.G1",
+    "rail": "CARD",
+    "channel": "CNP",
+    "amplifier": "X6",
+    "signature": {
+      "txn_velocity_1h": {
+        "field": "txn_velocity_1h",
+        "direction": "increase",
+        "magnitude": 20.0,
+        "note": "rapid auths"
+      },
+      "amount": {
+        "field": "amount",
+        "direction": "decrease",
+        "magnitude": 0.05,
+        "note": "low-value probes"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.08
+    },
+    "status": "EVADING",
+    "current_recall": 0.76,
+    "recall_history": [
+      {
+        "round_id": 0,
+        "recall_at_fpr": 0.4,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 1,
+        "recall_at_fpr": 0.58,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 2,
+        "recall_at_fpr": 0.76,
+        "fpr": 0.01
+      }
+    ],
+    "novelty": 0.3,
+    "plausibility": 0.95,
+    "impact": 0.55,
+    "rank": 0.66,
+    "target": "RAIL"
+  },
+  {
+    "vector_id": "G1-DISTRIBUTED",
+    "name": "Distributed card testing (device rotation, evasive)",
+    "taxonomy_ref": "A3.G1b",
+    "rail": "CARD",
+    "channel": "CNP",
+    "amplifier": "X4",
+    "signature": {
+      "device_os": {
+        "field": "device_os",
+        "direction": "categorical",
+        "magnitude": "rotating",
+        "note": "OS rotation per probe"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.06
+    },
+    "status": "EVADING",
+    "current_recall": 0.44,
+    "recall_history": [
+      {
+        "round_id": 1,
+        "recall_at_fpr": 0.31,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 2,
+        "recall_at_fpr": 0.44,
+        "fpr": 0.01
+      }
+    ],
+    "novelty": 0.55,
+    "plausibility": 0.8,
+    "impact": 0.55,
+    "rank": 0.72,
+    "target": "RAIL"
+  },
+  {
+    "vector_id": "G2",
+    "name": "Account takeover (ATO)",
+    "taxonomy_ref": "A3.G2",
+    "rail": "CARD",
+    "channel": "CNP",
+    "amplifier": "X1",
+    "signature": {
+      "payer_device_id": {
+        "field": "payer_device_id",
+        "direction": "structural",
+        "magnitude": "new-device",
+        "note": "never-seen device"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.04
+    },
+    "status": "DEFENDED",
+    "current_recall": 0.69,
+    "recall_history": [
+      {
+        "round_id": 0,
+        "recall_at_fpr": 0.45,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 1,
+        "recall_at_fpr": 0.6,
+        "fpr": 0.01
+      },
+      {
+        "round_id": 2,
+        "recall_at_fpr": 0.69,
+        "fpr": 0.01
+      }
+    ],
+    "novelty": 0.4,
+    "plausibility": 0.9,
+    "impact": 0.7,
+    "rank": 0.64,
+    "target": "RAIL"
+  },
+  {
+    "vector_id": "G3",
+    "name": "Synthetic identity fraud",
+    "taxonomy_ref": "A3.G3",
+    "rail": "CARD",
+    "channel": "CNP",
+    "amplifier": "X2",
+    "signature": {
+      "payee_account_age_days": {
+        "field": "payee_account_age_days",
+        "direction": "decrease",
+        "magnitude": 0.05,
+        "note": "new-account long game"
+      }
+    },
+    "sim_params": {
+      "base_rate": 0.03
+    },
+    "status": "SIMULATED",
+    "current_recall": 0.29,
+    "recall_history": [
+      {
+        "round_id": 2,
+        "recall_at_fpr": 0.29,
+        "fpr": 0.01
+      }
+    ],
+    "novelty": 0.65,
+    "plausibility": 0.85,
+    "impact": 0.8,
+    "rank": 0.73,
+    "target": "RAIL"
+  },
+  {
+    "vector_id": "X4",
+    "name": "Adversarial ML against the detector",
+    "taxonomy_ref": "A4.X4",
+    "rail": "UPI",
+    "channel": "INTENT",
+    "amplifier": "X4",
+    "target": "MESH",
+    "status": "SEEDED",
+    "novelty": 0.85,
+    "plausibility": 0.6,
+    "impact": 0.75,
+    "rank": 0.7,
+    "sim_params": {},
+    "current_recall": null,
+    "recall_history": [],
+    "signature": {}
+  },
+  {
+    "vector_id": "X5",
+    "name": "Prompt injection / agentic-commerce abuse",
+    "taxonomy_ref": "A4.X5",
+    "rail": "UPI",
+    "channel": "INTENT",
+    "amplifier": "X5",
+    "target": "MESH",
+    "status": "SEEDED",
+    "novelty": 0.9,
+    "plausibility": 0.55,
+    "impact": 0.8,
+    "rank": 0.71,
+    "sim_params": {},
+    "current_recall": null,
+    "recall_history": [],
+    "signature": {}
+  }
+]

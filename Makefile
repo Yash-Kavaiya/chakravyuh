@@ -36,7 +36,7 @@ loop-demo: ## Run the canonical 5-round closed loop and print the scoreboard
 serve: ## Start the FastAPI scorer
 	uv run chakra serve
 
-console: ## Start the Streamlit ops console
+console: ## Start the React ops console
 	uv run chakra console
 
 verify: lint type test ## Lint + type + fast tests — the pre-commit gate
