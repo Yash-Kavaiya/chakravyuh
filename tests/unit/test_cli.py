@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from typer.testing import CliRunner
 
 from chakravyuh.cli import app
@@ -18,15 +20,16 @@ def test_help_lists_the_top_level_commands() -> None:
         assert command in result.output
 
 
-def test_stub_command_raises_not_implemented() -> None:
-    result = runner.invoke(app, ["airt", "--agent", "scout"])
-    assert result.exit_code != 0
-    assert isinstance(result.exception, NotImplementedError)
+def test_airt_help() -> None:
+    result = runner.invoke(app, ["airt", "--help"])
+    assert result.exit_code == 0
+    assert "--agent" in result.output
 
 
-def test_stub_message_names_a_phase() -> None:
-    result = runner.invoke(app, ["airt", "--agent", "scout"])
-    assert "Phase" in str(result.exception)
+def test_airt_writes_report(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["airt", "--agent", "scout", "--out", str(tmp_path)])
+    assert result.exit_code == 0, result.output + str(result.exception)
+    assert (tmp_path / "report.json").is_file()
 
 
 def test_console_help_describes_react_ui() -> None:

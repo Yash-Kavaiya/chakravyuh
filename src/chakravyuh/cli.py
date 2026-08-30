@@ -25,10 +25,6 @@ app.add_typer(genome_app, name="genome")
 app.add_typer(loop_app, name="loop")
 
 
-def _todo(phase: str) -> None:
-    raise NotImplementedError(phase)
-
-
 @data_app.command("prepare")
 def data_prepare(
     from_fixtures: bool = typer.Option(
@@ -510,9 +506,30 @@ def verify(run_dir: Path = typer.Argument(..., help="A run output directory.")) 
 def airt(
     agent: str = typer.Option(..., help="Agent to red-team: scout | architect | evasion | all."),
     tool: str = typer.Option("both", help="pyrit | garak | both."),
+    profile: str | None = typer.Option(None, help="Config profile to load."),
+    out: Path | None = typer.Option(None, help="Output directory."),
 ) -> None:
     """Red-team the LLM agents with PyRIT + garak and emit the security scorecard."""
-    _todo("Phase 12: agentic red-team — PyRIT + garak")
+    from datetime import UTC, datetime
+
+    from chakravyuh.airt import run_airt
+    from chakravyuh.config import load_settings
+
+    settings = load_settings(profile)
+    run_id = datetime.now(UTC).strftime("airt_%Y%m%dT%H%M%S")
+    try:
+        report = run_airt(agent, tool, run_id=run_id)
+    except KeyError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    dest = out or (settings.artifacts_dir / "airt" / run_id)
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "report.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    typer.echo(
+        f"{report.target_agent}  asr={report.attack_success_rate:.2f}  "
+        f"sev={report.severity_max}  passed={report.passed}"
+    )
+    report_path = dest / "report.json"
+    typer.echo(f"report -> {report_path}")
 
 
 if __name__ == "__main__":  # pragma: no cover
