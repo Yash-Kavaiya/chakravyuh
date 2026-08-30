@@ -1,0 +1,75 @@
+{
+  "model_version": "det_20260830T090454",
+  "algorithm": "xgboost+isotonic",
+  "trained_at": "2026-08-30T09:04:54.755657Z",
+  "n_train": 178,
+  "n_features": 24,
+  "threshold": 5e-324,
+  "fpr_budget": 0.01,
+  "metrics": {
+    "n": 55,
+    "prevalence": 0.07272727272727272,
+    "pr_auc": 0.07272727272727272,
+    "recall_at_1pct_fpr": 0.0,
+    "recall_at_0p1pct_fpr": 0.0,
+    "per_class_recall": {
+      "UNKNOWN": 0.0
+    },
+    "ece": 0.07272727272727272,
+    "threshold_at_budget": 5e-324,
+    "fpr_budget": 0.01
+  },
+  "feature_spec": {
+    "name": "baseline",
+    "columns": [
+      "amount",
+      "amount_log1p",
+      "hour",
+      "dow",
+      "geo_lat",
+      "geo_long",
+      "payee_account_age_days",
+      "session_behavior_score",
+      "txn_velocity_1h",
+      "txn_velocity_24h",
+      "payer_dormancy_days",
+      "beneficiary_fanin_24h",
+      "hop_index",
+      "is_new_payee",
+      "threeds_flag",
+      "has_device_id",
+      "has_geo",
+      "rail=CARD",
+      "channel=CNP",
+      "device_os=android",
+      "device_os=ios",
+      "device_os=macos",
+      "device_os=other",
+      "device_os=windows"
+    ],
+    "version": "1",
+    "params": {
+      "categories": {
+        "rail": [
+          "CARD"
+        ],
+        "channel": [
+          "CNP"
+        ],
+        "auth_type": [],
+        "device_os": [
+          "android",
+          "ios",
+          "macos",
+          "other",
+          "windows"
+        ]
+      },
+      "transformers": [
+        "history"
+      ]
+    }
+  },
+  "git_sha": "1328c7f",
+  "schema_version": "1.0.0"
+}

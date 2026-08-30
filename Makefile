@@ -1,6 +1,6 @@
 # chakravyuh — developer entrypoints. Every target assumes `uv sync` has run.
 .DEFAULT_GOAL := help
-.PHONY: help install lint fmt type test test-all cov loop-demo serve console verify clean
+.PHONY: help install lint fmt type test test-all cov loop-demo serve console local verify clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -38,6 +38,10 @@ serve: ## Start the FastAPI scorer
 
 console: ## Start the React ops console
 	uv run chakra console
+
+local: ## Print local no-Docker URLs
+	@echo Scorer  http://127.0.0.1:8080/healthz
+	@echo Console http://127.0.0.1:5173/
 
 verify: lint type test ## Lint + type + fast tests — the pre-commit gate
 

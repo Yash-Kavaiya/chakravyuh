@@ -1,0 +1,13 @@
+{
+  "n": 55,
+  "prevalence": 0.07272727272727272,
+  "pr_auc": 0.07272727272727272,
+  "recall_at_1pct_fpr": 0.0,
+  "recall_at_0p1pct_fpr": 0.0,
+  "per_class_recall": {
+    "UNKNOWN": 0.0
+  },
+  "ece": 0.07272727272727272,
+  "threshold_at_budget": 5e-324,
+  "fpr_budget": 0.01
+}

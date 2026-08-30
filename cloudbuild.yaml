@@ -1,0 +1,22 @@
+timeout: 1800s
+substitutions:
+  _REGION: asia-south1
+  _SCORER: chakravyuh-scorer
+options:
+  logging: CLOUD_LOGGING_ONLY
+steps:
+  - id: deploy-scorer
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SCORER}
+      - --source=.
+      - --region=${_REGION}
+      - --platform=managed
+      - --allow-unauthenticated
+      - --port=8080
+      - --memory=1Gi
+      - --cpu=1
+      - --quiet
