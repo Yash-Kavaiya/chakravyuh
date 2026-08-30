@@ -34,6 +34,8 @@ class FidelityConfig(BaseModel):
     dcr_p5_min: float = 0.0
     n_folds: int = 3
     random_state: int = 42
+    run_utility: bool = True  # TSTR/TRTR trains two detectors — the loop turns it off
+    run_privacy: bool = True
 
     @classmethod
     def load(cls, path: Path | None = None) -> FidelityConfig:
@@ -96,8 +98,14 @@ class FidelityGate:
         disc = discriminator_auc(
             real, synth, n_folds=self.cfg.n_folds, random_state=self.cfg.random_state
         )
-        tstr, trtr = tstr_trtr(real, synth, cfg=self.utility_cfg)
-        priv = privacy_report(real, synth, random_state=self.cfg.random_state)
+        tstr, trtr = (
+            tstr_trtr(real, synth, cfg=self.utility_cfg) if self.cfg.run_utility else (1.0, 1.0)
+        )
+        priv = (
+            privacy_report(real, synth, random_state=self.cfg.random_state)
+            if self.cfg.run_privacy
+            else {"dcr_p5": 1.0, "mia_auc": 0.5}
+        )
 
         metrics = {
             "statistical": stat,

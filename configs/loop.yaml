@@ -1,6 +1,24 @@
 # Closed-loop configuration: fidelity-gate thresholds, round count, per-agent modes.
 # Consumed by chakravyuh.fidelity.gate.FidelityConfig (Phase 5) and the loop engine (Phase 8).
 
+loop:
+  rounds: 5
+  n_focus: 2
+  n_per_vector: 700
+  generate_retries: 2
+  holdout_frac: 0.3
+  scout_each_round: true
+  evasion_status_threshold: 0.5
+  model:
+    xgb:
+      n_estimators: 200
+      max_depth: 4
+      learning_rate: 0.1
+  fidelity:            # the loop skips the two model-training probes for speed
+    run_utility: false
+    run_privacy: false
+    n_folds: 3
+
 fidelity:
   discriminator_auc_max: 0.62   # real-vs-synth classifier AUC ceiling
   tvd_mean_max: 0.10            # mean categorical total-variation distance

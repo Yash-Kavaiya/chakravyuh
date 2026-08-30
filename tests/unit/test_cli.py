@@ -22,11 +22,9 @@ def test_help_lists_the_top_level_commands() -> None:
 @pytest.mark.parametrize(
     "argv",
     [
-        ["loop", "run", "--rounds", "3"],
         ["serve"],
         ["console"],
         ["bench"],
-        ["verify", "artifacts/runs/demo"],
         ["airt", "--agent", "scout"],
     ],
 )
@@ -37,5 +35,5 @@ def test_stub_command_raises_not_implemented(argv: list[str]) -> None:
 
 
 def test_stub_message_names_a_phase() -> None:
-    result = runner.invoke(app, ["loop", "run"])
+    result = runner.invoke(app, ["serve"])
     assert "Phase" in str(result.exception)

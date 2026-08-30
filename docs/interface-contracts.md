@@ -178,6 +178,31 @@ fpr_actual, ece?, p50_latency_ms, p99_latency_ms, evasion_rate,
 surviving_variants, fidelity_pass_rate, focus_next: list[str],
 agent_mode: dict[str, str], notes }` — all rates ∈ [0, 1].
 
+- **`loop/metricslog.py`** — `MetricsLog(path)` (`.append(RoundMetrics)`,
+  `.write_meta(RunMeta)`, `.meta_path`); `read_metrics(path)`, `read_meta(path)`.
+  `RunMeta { run_id, git_sha, config_hash, seed, n_rounds, dataset_rows,
+  agent_modes, created_at }`.
+- **`loop/context.py`** — `LoopConfig` (`.load(configs/loop.yaml → loop:)`:
+  rounds, n_focus, n_per_vector, generate_retries, holdout_frac, scout_each_round,
+  evasion_status_threshold, model, fidelity). `RoundContext { run_id, genome,
+  real, out_dir, cfg, seed, telemetry, agent_modes }` — `clock(round_id)` and
+  `as_of` pinned to `EPOCH` (2026-01-01) for byte-identical re-runs;
+  `agent_ctx(round_id)` builds a per-round `AgentContext`; accumulates synthetic
+  and curriculum folders across rounds.
+- **`loop/phases.py`** — `identify(ctx, r) -> focus ids` (Scout/Grounder add,
+  Critic ranks); `generate(ctx, r, focus) -> fidelity_pass_rate`
+  (Architect/Synthesist/Fidelity Auditor, retry ≤ N, `SEEDED → SIMULATED`);
+  `defend(ctx, r) -> DefendResult` (real hold-out + accumulated synthetic +
+  curriculum ×3 → Feature Smith/Trainer/Policy&Explain); `arbitrate(ctx, r,
+  defended, focus, fid_rate) -> RoundMetrics` (Evasion Agent engine path, genome
+  `SIMULATED → DEFENDED → EVADING`, Referee, genome snapshot to
+  `<out_dir>/snapshots/`).
+- **`loop/engine.py`** — `ClosedLoopEngine(ctx).run(n_rounds) -> list[RoundMetrics]`.
+- **CLI** — `chakra loop run --rounds N [--profile --out --seed]` →
+  `<out>/<run_id>.{jsonl,events.jsonl,meta.json}` + `snapshots/`;
+  `chakra verify <run_dir>` prints the money-shot table, exits non-zero if FPR
+  drifts or neither recall-holds nor evasion-falls.
+
 ## Support seams
 
 - **Agent protocol** — `agents/base.Agent` (Phase 6): `run(task, ctx:

@@ -154,7 +154,49 @@ def loop_run(
     seed: int | None = typer.Option(None, help="Override the RNG seed."),
 ) -> None:
     """Run the headless closed loop and write the metrics log."""
-    _todo("Phase 8: closed-loop engine + metrics log")
+    import pandas as pd
+
+    from chakravyuh.config import load_settings
+    from chakravyuh.data.prepare import UNIFIED_RELPATH
+    from chakravyuh.genome.store import GenomeStore
+    from chakravyuh.loop.context import LoopConfig, RoundContext
+    from chakravyuh.loop.engine import ClosedLoopEngine
+    from chakravyuh.telemetry import TelemetryBus
+
+    settings = load_settings(profile)
+    cfg = LoopConfig.load().model_copy(update={"rounds": rounds})
+
+    out_dir = out or (settings.runs_dir / "loop")
+    run_id = out_dir.name
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    genome = GenomeStore(settings.genome_db)
+    if genome.count() == 0:
+        genome.close()
+        raise typer.BadParameter("genome is empty — run `chakra genome seed` first")
+
+    real = pd.read_parquet(settings.data_dir / UNIFIED_RELPATH)
+    ctx = RoundContext(
+        run_id=run_id,
+        genome=genome,
+        real=real,
+        out_dir=out_dir,
+        cfg=cfg,
+        seed=seed if seed is not None else settings.seed,
+        telemetry=TelemetryBus(out_dir / f"{run_id}.events.jsonl", run_id=run_id),
+    )
+    try:
+        results = ClosedLoopEngine(ctx).run(rounds)
+    finally:
+        genome.close()
+
+    for rm in results:
+        typer.echo(
+            f"round {rm.round_id}  recall@1%FPR={rm.recall_at_1pct_fpr:.3f}  "
+            f"evasion={rm.evasion_rate:.3f}  survivors={rm.surviving_variants}  "
+            f"fidelity_pass={rm.fidelity_pass_rate:.0%}"
+        )
+    typer.echo(f"metrics log -> {out_dir / f'{run_id}.jsonl'}")
 
 
 @app.command()
@@ -386,7 +428,33 @@ def bench(n: int = typer.Option(1000, help="Single-record calls to time.")) -> N
 @app.command()
 def verify(run_dir: Path = typer.Argument(..., help="A run output directory.")) -> None:
     """Print the money-shot scoreboard for a completed run and assert its trajectory."""
-    _todo("Phase 8: closed-loop engine + metrics log")
+    from chakravyuh.loop.metricslog import read_metrics
+
+    tol = 0.02
+    logs = sorted(p for p in run_dir.glob("*.jsonl") if not p.name.endswith(".events.jsonl"))
+    if not logs:
+        raise typer.BadParameter(f"no metrics log (*.jsonl) in {run_dir}")
+    rounds = read_metrics(logs[0])
+    if not rounds:
+        raise typer.BadParameter(f"{logs[0]} has no rounds")
+
+    typer.echo(f"{'round':>5}  {'recall@1%FPR':>12}  {'evasion':>8}  {'survivors':>9}  {'FPR':>6}")
+    for rm in rounds:
+        typer.echo(
+            f"{rm.round_id:>5}  {rm.recall_at_1pct_fpr:>12.3f}  {rm.evasion_rate:>8.3f}  "
+            f"{rm.surviving_variants:>9}  {rm.fpr_actual:>6.3f}"
+        )
+
+    first, last = rounds[0], rounds[-1]
+    recall_up = last.recall_at_1pct_fpr >= first.recall_at_1pct_fpr - tol
+    evasion_down = last.evasion_rate <= first.evasion_rate + tol
+    fpr_ok = all(abs(r.fpr_actual - 0.01) <= tol for r in rounds)
+    typer.echo(
+        f"\nrecall holds/rises: {recall_up}   evasion holds/falls: {evasion_down}   "
+        f"FPR ~= 1%: {fpr_ok}"
+    )
+    if not (fpr_ok and (recall_up or evasion_down)):
+        raise typer.Exit(code=1)
 
 
 @app.command()

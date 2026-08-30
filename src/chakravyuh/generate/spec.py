@@ -8,6 +8,7 @@ the *same* :class:`SimSpec` type after reasoning about what "realistic" means.
 from __future__ import annotations
 
 import re
+from datetime import datetime
 
 from chakravyuh.schema.artifacts import DistSpec, SimSpec
 from chakravyuh.schema.enums import AttackClass
@@ -56,7 +57,13 @@ def _velocity_profile(vector: AttackVector) -> dict[str, float]:
     return out
 
 
-def spec_from_vector(vector: AttackVector, *, n_records: int, seed: int) -> SimSpec:
+def spec_from_vector(
+    vector: AttackVector,
+    *,
+    n_records: int,
+    seed: int,
+    as_of: datetime | None = None,
+) -> SimSpec:
     """Build the simulation request for ``vector`` at the requested size and seed."""
 
     params = vector.sim_params
@@ -73,4 +80,5 @@ def spec_from_vector(vector: AttackVector, *, n_records: int, seed: int) -> SimS
         persona=_persona(vector),
         edge_cases=[str(e) for e in params.get("edge_cases", [])],
         rng_seed=seed,
+        as_of=as_of,
     )

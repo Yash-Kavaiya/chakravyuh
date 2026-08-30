@@ -71,6 +71,7 @@ class SimSpec(BaseModel):
     persona: dict[str, Any] = Field(default_factory=dict)
     edge_cases: list[str] = Field(default_factory=list)
     rng_seed: int
+    as_of: datetime | None = None  # pins the rail-sim time window for reproducible runs
 
 
 class SyntheticBatchManifest(BaseModel):

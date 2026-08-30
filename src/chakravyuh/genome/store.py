@@ -216,14 +216,21 @@ class GenomeStore:
 
     # -- snapshots ----------------------------------------------------------
 
-    def snapshot(self, round_id: int) -> Path:
+    def snapshot(
+        self,
+        round_id: int,
+        *,
+        out_dir: Path | None = None,
+        created_at: dt.datetime | None = None,
+    ) -> Path:
         payload = {
             "round_id": round_id,
             "version": self.version,
-            "created_at": dt.datetime.now(dt.UTC).isoformat(),
+            "created_at": (created_at or dt.datetime.now(dt.UTC)).isoformat(),
             "vectors": [v.model_dump(mode="json") for v in self.list_vectors(order_by="vector_id")],
         }
-        out = self.path.parent / "snapshots" / f"round_{round_id:03d}_v{self.version:04d}.json"
+        folder = Path(out_dir) if out_dir is not None else self.path.parent / "snapshots"
+        out = folder / f"round_{round_id:03d}_v{self.version:04d}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(payload, indent=2))
         return out
