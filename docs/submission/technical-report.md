@@ -23,7 +23,8 @@ React 19 + Vite in `console-web/` (not Streamlit). `chakra console` launches Vit
     uv run chakra console
     uv run chakra serve --port 8080
 
-    docker compose up --build
+    docker compose up --build   # requires Docker; not installed on the lab Windows machine
 
 Fast tests: uv run pytest -m not slow. Console tests live in console-web/.
-Scorer listens on 8080 in Docker. Console static files on 4173. Mount ./artifacts for the ONNX model.
+Scorer listens on 8080 in Docker. Console static files on 4173. Mount ./artifacts for the ONNX model
+(`chakra train baseline` first). Docker was not available on the close-out Windows host (`which docker` empty).

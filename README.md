@@ -22,7 +22,7 @@ boosted model served from ONNX at sub-100ms.
 
 ## Status
 
-Phases 0–12 and 14 complete (Phase 13 stretch skipped). Phase 10 is the **React** Chakra Console (not Streamlit). Earlier phases landed project tooling, the `schema/` contract package,
+Phases 0–12 and 14 complete. Phase 13 stretch is UI-only (optional console light theme); GNN / RL / DP were skipped. Phase 10 is the **React** Chakra Console (not Streamlit). Earlier phases landed project tooling, the `schema/` contract package,
 config/telemetry/logging, the `chakra` CLI, and the data foundation — per-source
 loaders (`ieee_cis`, `ulb`, `paysim`) onto the canonical schema, `unify()` with a
 label-leakage guard, temporal split + fixed-FPR threshold helpers, and
@@ -77,22 +77,30 @@ npm run build
 From the repo root, `uv run chakra console` starts the same Vite server (default replay fixture).
 Pass `--run path/to/run.json` to replay another completed run. Live-tail is not wired.
 
+Dark is the default. A Light/Dark control on the chrome sets `data-theme="light"` and swaps the style.md §2.7 surface/text tokens. Risk ramp colors are unchanged (warm still means risk).
+
 
 
 ## Scorer
 
+Train a fixture baseline first so `chakra serve` (and the compose volume) have an ONNX model to load. Artifacts land under `artifacts/models/<version>/` and are gitignored.
+
 ```bash
+uv run chakra data prepare --from-fixtures   # if data/interim/unified.parquet is missing
+uv run chakra train baseline                 # writes detector.joblib, model.onnx, card.json
 uv run chakra serve --host 127.0.0.1 --port 8080   # FastAPI POST /score (ONNX, no LLM)
 uv run chakra bench --n 1000                       # p50 / p99; fails if p99 >= 100ms
 ```
 
 ## Docker
 
+Docker is **not installed** on the lab Windows machine used for this close-out (`which docker` is empty), so images were not built here. `Dockerfile` and `docker-compose.yml` are still in the repo for environments that have Docker:
+
 ```bash
 docker compose up --build
 ```
 
-Scorer on http://127.0.0.1:8080 (`POST /score`, `GET /healthz`). Console static build on http://127.0.0.1:4173. Mount `./artifacts` so the scorer can load a trained ONNX model (`artifacts/models/<version>/model.onnx`).
+Scorer on http://127.0.0.1:8080 (`POST /score`, `GET /healthz`). Console static build on http://127.0.0.1:4173. Mount `./artifacts` so the scorer can load a trained ONNX model (`artifacts/models/<version>/model.onnx`). Train that model first with `chakra train baseline` (see Scorer above).
 
 Submission pack: [docs/submission/](docs/submission/).
 
