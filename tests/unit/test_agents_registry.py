@@ -35,15 +35,16 @@ def test_llm_mode_rejected_for_non_llm_roles(name: str) -> None:
 
 
 @pytest.mark.parametrize("name", sorted(LLM_CAPABLE))
-def test_llm_mode_for_capable_roles_is_pending_phase_11(name: str) -> None:
-    with pytest.raises(NotImplementedError, match="Phase 11"):
-        make_agent(name, "llm")
+def test_llm_mode_for_capable_roles_builds(name: str) -> None:
+    agent = make_agent(name, "llm")
+    assert isinstance(agent, Agent)
+    assert agent.name == name
 
 
 def test_per_agent_mode_override_from_config() -> None:
     cfg = {"agents": {"scout": {"mode": "llm"}}}
-    with pytest.raises(NotImplementedError, match="Phase 11"):
-        make_agent("scout", config=cfg)
+    agent = make_agent("scout", config=cfg)
+    assert isinstance(agent, Agent)
     # a role without an override still resolves deterministic
     assert make_agent("critic", config=cfg).mode == "deterministic"
 
