@@ -10,6 +10,7 @@ from chakravyuh.agents.base import AgentContext, DeterministicAgent
 from chakravyuh.agents.tasks import EvasionTask, RefereeTask
 from chakravyuh.detect.model import Detector
 from chakravyuh.genome.queries import advance, focus_vectors
+from chakravyuh.redteam.evasion import EvasionContext, EvasionEngine
 from chakravyuh.schema.artifacts import EvasionResult, RoundMetrics
 from chakravyuh.schema.enums import AttackClass, GenomeStatus
 
@@ -19,16 +20,24 @@ _FOCUS_K = 3
 
 
 class EvasionAgentDet(DeterministicAgent):
-    """Probe the deployed detector with the round's fraud rows.
+    """Red-team the deployed detector.
 
-    The deterministic stub measures which injected fraud already slips past the
-    calibrated threshold. Mutation + curriculum feedback arrive in Phase 7.
+    With ``task.vectors`` it runs the full :class:`EvasionEngine` (mutate +
+    curriculum); with only ``task.batch`` it falls back to a miss-rate probe.
     """
 
     name = "evasion_agent"
 
     def act(self, task: EvasionTask, ctx: AgentContext) -> EvasionResult:
         detector = Detector.load(task.model_dir)
+
+        if task.vectors:
+            out_root = ctx.out_dir("synthetic") if ctx.workdir is not None else None
+            engine_ctx = EvasionContext(round_id=ctx.round_id, rng=ctx.rng, out_root=out_root)
+            return EvasionEngine().run(detector, task.vectors, engine_ctx)
+
+        if task.batch is None:
+            return EvasionResult(round_id=ctx.round_id, probes=0, evasion_rate=0.0)
         fraud = task.batch[task.batch["label"].astype(str) == "FRAUD"]
         if fraud.empty:
             return EvasionResult(round_id=ctx.round_id, probes=0, evasion_rate=0.0)

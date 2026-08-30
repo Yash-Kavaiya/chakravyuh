@@ -58,7 +58,8 @@ class PolicyTask:
 @dataclass
 class EvasionTask:
     model_dir: Path
-    batch: pd.DataFrame
+    batch: pd.DataFrame | None = None
+    vectors: list[AttackVector] | None = None
 
 
 @dataclass

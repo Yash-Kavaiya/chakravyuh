@@ -307,10 +307,62 @@ def fidelity(
 @app.command()
 def redteam(
     vector: str = typer.Option(..., help="Genome vector id to attack."),
-    model: Path | None = typer.Option(None, help="Detector artifact to probe."),
+    model: Path | None = typer.Option(None, help="Detector artifact dir (else train on unified)."),
+    round_id: int = typer.Option(0, "--round", help="Loop round id for the report."),
+    n: int = typer.Option(2000, help="Fraud rows to probe per vector."),
+    seed: int = typer.Option(42, help="RNG seed."),
+    profile: str | None = typer.Option(None, help="Config profile to load."),
 ) -> None:
     """Probe the tabular scorer and mutate the fraud templates it misses."""
-    _todo("Phase 7: red-team / evasion engine")
+    import numpy as np
+    import pandas as pd
+
+    from chakravyuh.config import load_settings
+    from chakravyuh.data.prepare import UNIFIED_RELPATH
+    from chakravyuh.detect.model import Detector
+    from chakravyuh.detect.train import ModelConfig, train_detector
+    from chakravyuh.redteam.evasion import EvasionContext, EvasionEngine
+    from chakravyuh.schema.enums import GenomeTarget
+
+    settings = load_settings(profile)
+    store = _open_genome(profile)
+    try:
+        try:
+            av = store.get(vector)
+        except KeyError as exc:
+            raise typer.BadParameter(f"no vector {vector!r} in the genome") from exc
+    finally:
+        store.close()
+    if av.target is GenomeTarget.MESH:
+        raise typer.BadParameter(f"{vector} is a MESH vector — not a tabular target")
+
+    if model is not None:
+        detector = Detector.load(model)
+    else:
+        unified = pd.read_parquet(settings.data_dir / UNIFIED_RELPATH)
+        detector = train_detector(unified, cfg=ModelConfig.load())
+
+    engine_ctx = EvasionContext(
+        round_id=round_id,
+        rng=np.random.default_rng(seed),
+        out_root=settings.data_dir / "synthetic",
+        n_per_vector=n,
+    )
+    result = EvasionEngine().run(detector, [av], engine_ctx)
+
+    report_dir = settings.artifacts_dir / "redteam"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / f"evasion_r{round_id:03d}.json").write_text(result.model_dump_json(indent=2))
+
+    typer.echo(
+        f"evasion_rate={result.evasion_rate:.1%}  survivors={len(result.survivors)}  "
+        f"curriculum={result.curriculum_batch_id or '-'}"
+    )
+    for variant in result.survivors:
+        typer.echo(
+            f"  {variant.parent_vector_id}: {variant.n_samples} samples "
+            f"via {' + '.join(variant.mutations) or 'baseline'}"
+        )
 
 
 @app.command()

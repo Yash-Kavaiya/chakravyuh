@@ -149,6 +149,25 @@ list[ReasonCode]`; `evaluate(df) -> DetectorMetrics`; `save(path) -> ModelCard`;
 by_class: dict[AttackClass, float], curriculum_batch_id? }`.
 `SurvivingVariant = { parent_vector_id, mutations: list[str], n_samples, mean_score }`.
 
+- **`redteam/mutations.py`** — `OPERATORS: dict[str, MutationOp]` (shrink_amount,
+  age_payee, cool_velocity, thin_fanin, shorten_chain, switch_channel,
+  restore_device). Each `MutationOp` has `name`, `fields` (the only columns it
+  touches), `apply(df, rng) -> df` (schema-bounded). `apply_sequence(df, names,
+  rng)`.
+- **`redteam/evasion.py`** — `Scorer` protocol (`predict_proba` + `threshold`);
+  `EvasionContext { round_id, rng, out_root?, n_per_vector, attempts, max_ops }`;
+  `EvasionEngine().run(detector: Scorer, vectors, ctx) -> EvasionResult` — per
+  vector: generate → probe → try `attempts` random operator chains → keep the one
+  that evades most → aggregate + write the curriculum.
+- **`redteam/curriculum.py`** — `build_curriculum(rows, *, round_id, out_root,
+  weight=3.0, parent_vector_ids) -> CurriculumBatch{batch_id, folder, n_records}`
+  (validates, adds `sample_weight`, writes `records.parquet` + `manifest.json`);
+  `load_curriculum(folder) -> (DataFrame, manifest)`.
+- **Evasion Agent** (`agents`): `EvasionTask` now carries `vectors?` — with it the
+  agent runs the full engine; with only `batch` it does the miss-rate probe.
+- **CLI** — `chakra redteam --vector <id> [--model <dir> --round --n --seed]` →
+  `artifacts/redteam/evasion_r<NNN>.json`; MESH vectors rejected.
+
 ## 8. Metrics log — `schema/artifacts.RoundMetrics`
 
 `artifacts/runs/<run_id>.jsonl`, one per line; sidecar `<run_id>.meta.json`
