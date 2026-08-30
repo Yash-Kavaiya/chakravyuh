@@ -197,9 +197,7 @@ def arbitrate(
         .output
     )
 
-    ctx.genome.snapshot(
-        round_id, out_dir=ctx.out_dir / "snapshots", created_at=ctx.clock(round_id)
-    )
+    ctx.genome.snapshot(round_id, out_dir=ctx.out_dir / "snapshots", created_at=ctx.clock(round_id))
     return referee_out.model_copy(
         update={
             "timestamp": ctx.clock(round_id),

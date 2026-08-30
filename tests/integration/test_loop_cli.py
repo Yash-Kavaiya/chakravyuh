@@ -35,9 +35,7 @@ def test_loop_run_writes_a_two_round_log_then_verify_reads_it(prepared: tuple[Pa
     _, artifacts_dir = prepared
     out_dir = artifacts_dir / "runs" / "demo"
 
-    run = runner.invoke(
-        app, ["loop", "run", "--rounds", "2", "--out", str(out_dir), "--seed", "7"]
-    )
+    run = runner.invoke(app, ["loop", "run", "--rounds", "2", "--out", str(out_dir), "--seed", "7"])
     assert run.exit_code == 0, run.output
 
     rounds = read_metrics(out_dir / "demo.jsonl")

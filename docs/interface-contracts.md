@@ -230,9 +230,22 @@ agent_mode: dict[str, str], notes }` — all rates ∈ [0, 1].
 - **Telemetry** — `schema/artifacts.TelemetryEvent` `{ ts, run_id, round_id?,
   agent, kind, payload: dict }`, written append-only by `telemetry.TelemetryBus`
   to `artifacts/runs/<run_id>.events.jsonl`.
-- **Service** — `service/contracts.py` (Phase 9): `POST /score`
-  `{ record: dict } -> { risk_score: int 0..100, band, threshold, reason_codes[],
-  model_version, latency_ms }`; `GET /healthz`; `GET /model -> ModelCard`.
+- **Service** — `service/contracts.py` (Phase 9): `ScoreRequest { record: dict }` →
+  `ScoreResponse { risk_score: int 0..100, band ∈ {CLEARED,LOW,REVIEW,ELEVATED,
+  HIGH,BLOCKED} (style.md §2.2), threshold, flagged (proba ≥ threshold),
+  reason_codes: list[ReasonCode], model_version, latency_ms }`.
+  - **`service/scorer.py`** — `Scorer(model_dir)` loads the detector + ONNX
+    session once; `score(record) -> ScoreResponse` builds the encoded row from
+    the record with **numpy, no pandas on the hot path** (velocity passed in, not
+    recomputed), runs ONNX for the proba, and takes reason codes from XGBoost
+    `pred_contribs` (fast tree-SHAP, never the `shap` library). `SAMPLE_RECORD`.
+    `FeaturePipeline.transform_serving(df)` is the pandas equivalent (skips the
+    history transformers) used to test parity. p99 ≈ 4 ms.
+  - **`service/app.py`** — `create_app(model_dir) -> FastAPI` with `POST /score`
+    (422 on a bad record), `GET /healthz`, `GET /model -> ModelCard`;
+    `latest_model_dir(models_root)`.
+  - **CLI** — `chakra serve [--model --host --port]` (uvicorn),
+    `chakra bench --n 1000 [--model]` (p50/p99, non-zero exit if p99 ≥ 100 ms).
 - **Agentic security report** — `schema/artifacts.AgenticSecurityReport` (Phase 12)
   `{ run_id, target_agent, tool ∈ {pyrit,garak,both}, probes_run, findings:
   list[Finding], attack_success_rate ∈ [0,1], severity_max, passed }`.

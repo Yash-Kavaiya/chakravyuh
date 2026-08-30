@@ -58,6 +58,17 @@ class FeaturePipeline:
         encoded = self._encode(self._enrich(df, fit=False))
         return encoded.reindex(columns=self._columns, fill_value=0.0)
 
+    def transform_serving(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Encode a frame that already carries its derived columns — the /score path.
+
+        Skips the history transformers entirely: the scorer never recomputes
+        velocity, it trusts what the caller passed in.
+        """
+
+        if not self._fitted:
+            raise RuntimeError("FeaturePipeline.transform_serving called before fit")
+        return self._encode(df).reindex(columns=self._columns, fill_value=0.0)
+
     def fit_transform(self, train: pd.DataFrame) -> tuple[pd.DataFrame, FeatureSpec]:
         self.fit(train)
         return self.transform(train), self.feature_spec

@@ -31,6 +31,9 @@ dependencies = [
     "scipy>=1.13",
     "sdv>=1.17",
     "sdmetrics>=0.16",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx>=0.27",
 ]
 
 [project.optional-dependencies]
@@ -135,6 +138,8 @@ filterwarnings = [
     "ignore:The 'generic' unit for NumPy timedelta:DeprecationWarning",
     # SDV nudges you to persist detected metadata; we detect fresh every fit on purpose.
     "ignore:.*save_to_json.*:UserWarning",
+    # starlette's TestClient still ships an httpx shim it warns about; not our concern.
+    "ignore:Using .httpx. with .starlette.testclient.:UserWarning",
 ]
 
 [tool.coverage.run]

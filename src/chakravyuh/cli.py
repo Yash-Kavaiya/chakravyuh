@@ -408,9 +408,22 @@ def redteam(
 
 
 @app.command()
-def serve(host: str = typer.Option("127.0.0.1"), port: int = typer.Option(8000)) -> None:
+def serve(
+    host: str = typer.Option("127.0.0.1"),
+    port: int = typer.Option(8000),
+    model: Path | None = typer.Option(None, help="Model artifact dir (else the latest)."),
+    profile: str | None = typer.Option(None, help="Config profile to load."),
+) -> None:
     """Start the FastAPI scorer service."""
-    _todo("Phase 9: FastAPI scorer service")
+    import uvicorn
+
+    from chakravyuh.config import load_settings
+    from chakravyuh.service.app import create_app, latest_model_dir
+
+    settings = load_settings(profile)
+    model_dir = model or latest_model_dir(settings.models_dir)
+    typer.echo(f"serving {model_dir} on http://{host}:{port}")
+    uvicorn.run(create_app(model_dir), host=host, port=port, log_level="warning")
 
 
 @app.command()
@@ -420,9 +433,37 @@ def console() -> None:
 
 
 @app.command()
-def bench(n: int = typer.Option(1000, help="Single-record calls to time.")) -> None:
+def bench(
+    n: int = typer.Option(1000, help="Single-record calls to time."),
+    model: Path | None = typer.Option(None, help="Model artifact dir (else the latest)."),
+    profile: str | None = typer.Option(None, help="Config profile to load."),
+) -> None:
     """Measure scoring-path latency (p50 / p99)."""
-    _todo("Phase 9: FastAPI scorer service")
+    import time
+
+    import numpy as np
+
+    from chakravyuh.config import load_settings
+    from chakravyuh.service.app import latest_model_dir
+    from chakravyuh.service.scorer import SAMPLE_RECORD, Scorer
+
+    settings = load_settings(profile)
+    model_dir = model or latest_model_dir(settings.models_dir)
+    scorer = Scorer(model_dir)
+    record = dict(SAMPLE_RECORD)
+
+    scorer.score(record)  # warm up
+    timings: list[float] = []
+    for _ in range(n):
+        start = time.perf_counter()
+        scorer.score(record)
+        timings.append((time.perf_counter() - start) * 1000.0)
+
+    budget_ms = 100.0
+    p50, p99 = np.percentile(timings, [50, 99])
+    typer.echo(f"n={n}  p50={p50:.2f}ms  p99={p99:.2f}ms  (budget {budget_ms:.0f}ms)")
+    if p99 >= budget_ms:
+        raise typer.Exit(code=1)
 
 
 @app.command()
